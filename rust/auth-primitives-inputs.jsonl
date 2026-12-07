@@ -1,0 +1,108 @@
+{"fn": "processStr", "args": [null]}
+{"fn": "getErrorCode", "args": [null]}
+{"fn": "constructUrlParams", "args": [null]}
+{"fn": "processStr", "args": [false]}
+{"fn": "getErrorCode", "args": [{"$num": "-0"}]}
+{"fn": "constructUrlParams", "args": [false]}
+{"fn": "processStr", "args": [true]}
+{"fn": "getErrorCode", "args": [true]}
+{"fn": "constructUrlParams", "args": [true]}
+{"fn": "processStr", "args": [0]}
+{"fn": "getErrorCode", "args": [{"$num": "-0"}]}
+{"fn": "constructUrlParams", "args": [0]}
+{"fn": "processStr", "args": [-1]}
+{"fn": "getErrorCode", "args": [-1]}
+{"fn": "constructUrlParams", "args": [-1]}
+{"fn": "processStr", "args": [1.5]}
+{"fn": "getErrorCode", "args": [1.5]}
+{"fn": "constructUrlParams", "args": [1.5]}
+{"fn": "processStr", "args": [""]}
+{"fn": "getErrorCode", "args": [""]}
+{"fn": "constructUrlParams", "args": [""]}
+{"fn": "processStr", "args": ["abc"]}
+{"fn": "getErrorCode", "args": ["abc"]}
+{"fn": "constructUrlParams", "args": ["abc"]}
+{"fn": "processStr", "args": ["Tiếng Việt"]}
+{"fn": "getErrorCode", "args": ["Tiếng Việt"]}
+{"fn": "constructUrlParams", "args": ["Tiếng Việt"]}
+{"fn": "processStr", "args": ["😀a🦀b"]}
+{"fn": "getErrorCode", "args": ["😀a🦀b"]}
+{"fn": "constructUrlParams", "args": ["😀a🦀b"]}
+{"fn": "processStr", "args": ["i̇İı"]}
+{"fn": "getErrorCode", "args": ["i̇İı"]}
+{"fn": "constructUrlParams", "args": ["i̇İı"]}
+{"fn": "processStr", "args": ["áb"]}
+{"fn": "getErrorCode", "args": ["áb"]}
+{"fn": "constructUrlParams", "args": ["áb"]}
+{"fn": "processStr", "args": [[]]}
+{"fn": "getErrorCode", "args": [[]]}
+{"fn": "constructUrlParams", "args": [[]]}
+{"fn": "processStr", "args": [{}]}
+{"fn": "getErrorCode", "args": [{}]}
+{"fn": "constructUrlParams", "args": [{}]}
+{"fn": "processStr", "args": [{"x": 1}]}
+{"fn": "getErrorCode", "args": [{"x": 1}]}
+{"fn": "constructUrlParams", "args": [{"x": 1}]}
+{"fn": "constructUrlParams", "args": [{"language": "vi", "imei": "thiết bị 🦀", "computer_name": "Máy của tôi", "logged_uids": "[]", "self_g": 0, "qr_form": 0}]}
+{"fn": "constructUrlParams", "args": [{"a b": "x y", "plus": "+", "symbols": "!*'();:@&=+$,/?#[]", "unicode": "Xin chào 🌏"}]}
+{"fn": "constructUrlParams", "args": [{"10": "ten", "2": "two", "a": "last", "01": "zero one"}]}
+{"fn": "constructUrlParams", "args": [{"object": {"x": 1}, "array": [1, null, false, "😀"], "null": null, "bool": false}]}
+{"fn": "constructUrlParams", "args": [{"hasOwnProperty": 0, "x": 1}]}
+{"fn": "constructUrlParams", "args": [{"toString": 1}]}
+{"fn": "constructUrlParams", "args": [{"x": {"toString": 3}}]}
+{"fn": "constructUrlParams", "args": [{"x": [null, [1, 2], {}]}]}
+{"fn": "getErrorCode", "args": [{"code": 0, "error_code": -1}]}
+{"fn": "getErrorCode", "args": [{"code": false, "error_code": 0, "errorCode": 9}]}
+{"fn": "getErrorCode", "args": [{"code": "E_AUTH", "error_code": -1}]}
+{"fn": "getErrorCode", "args": [{"error_code": -2}]}
+{"fn": "getErrorCode", "args": [{"errorCode": {"reason": "blocked"}}]}
+{"fn": "getErrorCode", "args": [{"code": []}]}
+{"fn": "getErrorCode", "args": [{"code": {}}]}
+{"fn": "getErrorCode", "args": [{"code": null}]}
+{"fn": "getErrorCode", "args": [[1, 2]]}
+{"fn": "getErrorCode", "args": [{"$num": "-0"}]}
+{"fn": "processStr", "args": [{"$num": "NaN"}]}
+{"fn": "getErrorCode", "args": [{"$num": "NaN"}]}
+{"fn": "constructUrlParams", "args": [{"$num": "NaN"}]}
+{"fn": "processStr", "args": [{"$num": "Infinity"}]}
+{"fn": "getErrorCode", "args": [{"$num": "Infinity"}]}
+{"fn": "constructUrlParams", "args": [{"$num": "Infinity"}]}
+{"fn": "processStr", "args": [{"$num": "-Infinity"}]}
+{"fn": "getErrorCode", "args": [{"$num": "-Infinity"}]}
+{"fn": "constructUrlParams", "args": [{"$num": "-Infinity"}]}
+{"fn": "processStr", "args": [{"$undefined": true}]}
+{"fn": "getErrorCode", "args": [{"$undefined": true}]}
+{"fn": "constructUrlParams", "args": [{"$undefined": true}]}
+{"fn": "processStr", "args": [{"$utf16": [55296, 65, 56320]}]}
+{"fn": "getErrorCode", "args": [{"$utf16": [55296, 65, 56320]}]}
+{"fn": "constructUrlParams", "args": [{"$utf16": [55296, 65, 56320]}]}
+{"fn": "processStr", "args": [{"$utf16": [55357, 56832, 65]}]}
+{"fn": "getErrorCode", "args": [{"$utf16": [55357, 56832, 65]}]}
+{"fn": "constructUrlParams", "args": [{"$utf16": [55357, 56832, 65]}]}
+{"fn": "constructUrlParams", "args": [{"$object": {"$num": "NaN"}}]}
+{"fn": "processStr", "args": [{"$object": {"$num": "NaN"}}]}
+{"fn": "getErrorCode", "args": [{"$object": {"$num": "NaN"}}]}
+{"fn": "getErrorCode", "args": [{"code": {"$object": {"$num": "NaN"}}}]}
+{"fn": "constructUrlParams", "args": [{"x": {"$object": {"$num": "NaN"}}}]}
+{"fn": "constructUrlParams", "args": [{"$object": {"$num": "-0"}}]}
+{"fn": "processStr", "args": [{"$object": {"$num": "-0"}}]}
+{"fn": "getErrorCode", "args": [{"$object": {"$num": "-0"}}]}
+{"fn": "getErrorCode", "args": [{"code": {"$object": {"$num": "-0"}}}]}
+{"fn": "constructUrlParams", "args": [{"x": {"$object": {"$num": "-0"}}}]}
+{"fn": "constructUrlParams", "args": [{"$object": {"$utf16": [65]}}]}
+{"fn": "processStr", "args": [{"$object": {"$utf16": [65]}}]}
+{"fn": "getErrorCode", "args": [{"$object": {"$utf16": [65]}}]}
+{"fn": "getErrorCode", "args": [{"code": {"$object": {"$utf16": [65]}}}]}
+{"fn": "constructUrlParams", "args": [{"x": {"$object": {"$utf16": [65]}}}]}
+{"fn": "constructUrlParams", "args": [{"$object": {"$undefined": true}}]}
+{"fn": "processStr", "args": [{"$object": {"$undefined": true}}]}
+{"fn": "getErrorCode", "args": [{"$object": {"$undefined": true}}]}
+{"fn": "getErrorCode", "args": [{"code": {"$object": {"$undefined": true}}}]}
+{"fn": "constructUrlParams", "args": [{"x": {"$object": {"$undefined": true}}}]}
+{"fn": "constructUrlParams", "args": [{"$object": {"$object": {"x": 1}}}]}
+{"fn": "processStr", "args": [{"$object": {"$object": {"x": 1}}}]}
+{"fn": "getErrorCode", "args": [{"$object": {"$object": {"x": 1}}}]}
+{"fn": "getErrorCode", "args": [{"code": {"$object": {"$object": {"x": 1}}}}]}
+{"fn": "constructUrlParams", "args": [{"x": {"$object": {"$object": {"x": 1}}}}]}
+{"fn": "getErrorCode", "args": [9007199254740993]}
+{"fn": "getErrorCode", "args": [{"code": {"10": "ten", "2": "two", "a": "last"}}]}

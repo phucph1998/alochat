@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "/Users/newtech/Desktop/ZingAloRust/tools/rust-anything/target/debug/rust-anything" "$@"

@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "/Users/newtech/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node" "/Users/newtech/Desktop/ZingAloRust/tools/runtime/node_modules/rea-agents/scripts/rea.mjs" "$@"

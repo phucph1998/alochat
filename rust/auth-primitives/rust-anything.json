@@ -1,0 +1,68 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "/Users/newtech/Desktop/ZingAloRust/reference/auth-primitives",
+  "unit": "primitives.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "zalo-auth-primitives",
+  "exports": [
+    {
+      "name": "constructUrlParams",
+      "file": "primitives.ts",
+      "line": 1,
+      "params": [
+        {
+          "name": "e",
+          "ts_type": "any",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getErrorCode",
+      "file": "primitives.ts",
+      "line": 7,
+      "params": [
+        {
+          "name": "e",
+          "ts_type": "any",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "any",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "processStr",
+      "file": "primitives.ts",
+      "line": 12,
+      "params": [
+        {
+          "name": "e",
+          "ts_type": "any",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "any",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "scaffold"
+}
