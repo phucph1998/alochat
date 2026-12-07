@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: vendor/zalo-rust
+
+      - name: Run protocol and store tests
+        run: cargo test --locked --manifest-path vendor/zalo-rust/Cargo.toml -p zalo-proto -p zalo-store
+
+      - name: Run app runtime and sync tests
+        run: |
+          cargo test --locked --manifest-path vendor/zalo-rust/Cargo.toml -p zalo-app runtime::tests
+          cargo test --locked --manifest-path vendor/zalo-rust/Cargo.toml -p zalo-app message_sync::tests
+
+      - name: Run macOS packaging test
+        run: python3 scripts/test-package-macos.py
