@@ -22632,25 +22632,9 @@ async fn handle_authenticated_cmd(
                     }
                 }
 
-                let first_is_desc_image = reply_to.is_none()
-                    && ordered_atts.len() == 1
-                    && video_atts.is_empty()
-                    && folder_atts.is_empty()
-                    && matches!(
-                        ordered_atts[0]
-                            .filename
-                            .rsplit('.')
-                            .next()
-                            .unwrap_or("")
-                            .to_ascii_lowercase()
-                            .as_str(),
-                        "jpg" | "jpeg" | "png" | "webp" | "bmp"
-                    );
-                let will_send_text = !text.is_empty()
-                    && ((ordered_atts.is_empty()
-                        && (!video_atts.is_empty() || !folder_atts.is_empty()))
-                        || ordered_atts.is_empty()
-                        || !first_is_desc_image);
+                // Always send non-empty text as its own message alongside attachments so captions are never lost.
+                let first_is_desc_image = false;
+                let will_send_text = !text.is_empty();
                 let non_video_cid_count =
                     (i64::from(will_send_text) + ordered_atts.len() as i64).max(1);
                 let base_cid = alloc_monotonic_client_ids(&next_cid_arc, non_video_cid_count);
