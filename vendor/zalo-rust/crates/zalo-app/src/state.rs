@@ -1168,6 +1168,7 @@ pub enum ModalKind {
         selected_gids: HashSet<String>,
         search: String,
     },
+    AppUpdateAvailable,
     ZCloudManager,
 }
 
@@ -2036,6 +2037,7 @@ pub struct AppUpdateState {
     pub latest_tag: Option<String>,
     pub asset_api_url: Option<String>,
     pub asset_name: Option<String>,
+    pub dismissed_tag: Option<String>,
 }
 
 impl AppState {
