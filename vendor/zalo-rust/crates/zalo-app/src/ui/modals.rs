@@ -506,6 +506,7 @@ pub fn draw(ui: &mut egui::Ui, state: &mut AppState, runtime: &RuntimeHandle) {
             draw_multi_group_member_modal(ui, state, runtime, &pal, &mut modal)
         }
         ModalKind::ZCloudManager => draw_zcloud_modal(ui, state, runtime, &pal),
+        ModalKind::AppUpdateAvailable => draw_app_update_modal(ui, state, runtime, &pal),
     };
 
     if !keep_open || !matches!(state.modal, ModalKind::None) {
@@ -26942,6 +26943,95 @@ fn draw_multi_group_member_modal(
     );
 
     if resp.should_close() {
+        keep_open = false;
+    }
+    keep_open
+}
+
+fn draw_app_update_modal(
+    ui: &mut egui::Ui,
+    state: &mut AppState,
+    runtime: &RuntimeHandle,
+    pal: &ZaloPalette,
+) -> bool {
+    let lang = state.settings.ui_language.clone();
+    let mut keep_open = true;
+    let resp = show_themed_modal(
+        ui.ctx(),
+        egui::Id::unique("modal_app_update_available"),
+        pal,
+        |ui| {
+            let (max_w, _) = modal_bounds(ui.ctx(), 460.0);
+            ui.set_min_width(380.0_f32.min(max_w));
+            ui.set_max_width(max_w);
+
+            if draw_modal_header(ui, pal, &lang, tr(&lang, "Có bản cập nhật mới")) {
+                state.app_update.dismissed_tag = state.app_update.latest_tag.clone();
+                keep_open = false;
+            }
+            ui.add_space(6.0);
+
+            let current = crate::state::current_app_version();
+            let latest = state
+                .app_update
+                .latest_tag
+                .as_deref()
+                .unwrap_or("mới");
+            ui.label(
+                RichText::new(format!("AloChat đã có phiên bản {latest} (hiện tại v{current})."))
+                    .size(theme::scaled_size(14.0))
+                    .strong()
+                    .color(pal.text_primary),
+            );
+            ui.add_space(6.0);
+
+            if !state.app_update.status_text.trim().is_empty() {
+                ui.label(
+                    RichText::new(&state.app_update.status_text)
+                        .size(theme::scaled_size(13.0))
+                        .color(pal.text_secondary),
+                );
+                ui.add_space(10.0);
+            }
+
+            if state.app_update.downloading {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(
+                        RichText::new(tr(&lang, "Đang tải và cài đặt bản cập nhật..."))
+                            .size(theme::scaled_size(13.0))
+                            .color(pal.text_secondary),
+                    );
+                });
+            } else {
+                ui.horizontal(|ui| {
+                    if let (Some(url), Some(name)) = (
+                        state.app_update.asset_api_url.clone(),
+                        state.app_update.asset_name.clone(),
+                    ) {
+                        let btn = egui::Button::new(
+                            RichText::new(tr(&lang, "Tải & Cài đặt ngay"))
+                                .color(Color32::WHITE)
+                                .strong(),
+                        )
+                        .fill(pal.primary_btn_bg);
+                        if ui.add(btn).clicked() {
+                            runtime.send(UiCommand::DownloadAndInstallAppUpdate {
+                                asset_api_url: url,
+                                asset_name: name,
+                            });
+                        }
+                    }
+                    if ui.button(tr(&lang, "Để sau")).clicked() {
+                        state.app_update.dismissed_tag = state.app_update.latest_tag.clone();
+                        keep_open = false;
+                    }
+                });
+            }
+        },
+    );
+    if !state.app_update.downloading && resp.should_close() {
+        state.app_update.dismissed_tag = state.app_update.latest_tag.clone();
         keep_open = false;
     }
     keep_open

@@ -92,6 +92,7 @@ pub struct ZaloApp {
     incoming_call_muted: bool,
     doc_preview_runtime_gen: Option<u64>,
     window_icon: Option<std::sync::Arc<egui::IconData>>,
+    notification_permission_auto_requested: bool,
 }
 
 fn load_window_icon() -> Option<std::sync::Arc<egui::IconData>> {
@@ -208,6 +209,7 @@ impl ZaloApp {
             incoming_call_muted: false,
             doc_preview_runtime_gen: None,
             window_icon: load_window_icon(),
+            notification_permission_auto_requested: false,
         })
     }
 
@@ -4053,8 +4055,16 @@ impl ZaloApp {
                     }
                     ctx.request_repaint();
                 }
-                AppEvent::AppUpdateStatus(update) => {
+                AppEvent::AppUpdateStatus(mut update) => {
+                    let dismissed = self.state.app_update.dismissed_tag.clone();
+                    update.dismissed_tag = dismissed.clone();
+                    let has_new = update.asset_api_url.is_some()
+                        && update.latest_tag.is_some()
+                        && dismissed.as_deref() != update.latest_tag.as_deref();
                     self.state.app_update = update;
+                    if has_new && matches!(self.state.modal, ModalKind::None) {
+                        self.state.modal = ModalKind::AppUpdateAvailable;
+                    }
                 }
             }
         }
@@ -6259,6 +6269,19 @@ impl eframe::App for ZaloApp {
     }
 
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        #[cfg(target_os = "macos")]
+        if !self.notification_permission_auto_requested && self.state.settings.notifications_enabled {
+            match crate::platform::notification_permission() {
+                crate::platform::NotificationPermission::Loading => {}
+                crate::platform::NotificationPermission::NotDetermined => {
+                    crate::platform::request_notification_permission();
+                    self.notification_permission_auto_requested = true;
+                }
+                _ => {
+                    self.notification_permission_auto_requested = true;
+                }
+            }
+        }
         let modal_was_none = matches!(self.state.modal, ModalKind::None);
         self.drain_events(ctx);
         if modal_was_none
