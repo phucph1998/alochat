@@ -29635,17 +29635,26 @@ async fn handle_authenticated_cmd(
                         .get("assets")
                         .and_then(|v| v.as_array())
                         .and_then(|arr| {
+                            let target_kw = if cfg!(windows) { "windows" } else { "macos" };
                             arr.iter()
                                 .find(|a| {
                                     a.get("name")
                                         .and_then(|n| n.as_str())
-                                        .is_some_and(|n| n.ends_with(".zip") && n.contains("macOS"))
+                                        .is_some_and(|n| {
+                                            let lower = n.to_ascii_lowercase();
+                                            lower.ends_with(".zip") && lower.contains(target_kw)
+                                        })
                                 })
                                 .or_else(|| {
                                     arr.iter().find(|a| {
                                         a.get("name")
                                             .and_then(|n| n.as_str())
-                                            .is_some_and(|n| n.ends_with(".zip"))
+                                            .is_some_and(|n| {
+                                                let lower = n.to_ascii_lowercase();
+                                                lower.ends_with(".zip")
+                                                    && !lower.contains("windows")
+                                                    && !lower.contains("macos")
+                                            })
                                     })
                                 })
                         });
@@ -29659,10 +29668,15 @@ async fn handle_authenticated_cmd(
                                 .or_else(|| a.get("url").and_then(|v| v.as_str()))
                                 .unwrap_or("")
                                 .to_string();
+                            let default_name = if cfg!(windows) {
+                                "AloChat-Windows.zip"
+                            } else {
+                                "AloChat-macOS.zip"
+                            };
                             let name = a
                                 .get("name")
                                 .and_then(|v| v.as_str())
-                                .unwrap_or("AloChat-macOS.zip")
+                                .unwrap_or(default_name)
                                 .to_string();
                             if !download_url.is_empty() {
                                 st.asset_api_url = Some(download_url);
@@ -29811,7 +29825,97 @@ async fn handle_authenticated_cmd(
                     }
                     std::process::exit(0);
                 }
-                #[cfg(not(target_os = "macos"))]
+                #[cfg(windows)]
+                {
+                    use std::os::windows::process::CommandExt;
+                    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+                    let tmp_dir = std::env::temp_dir().join(format!(
+                        "alochat-update-{}",
+                        Utc::now().timestamp_millis()
+                    ));
+                    if let Err(err) = std::fs::create_dir_all(&tmp_dir) {
+                        st.downloading = false;
+                        st.status_text = format!("Không tạo được thư mục tạm: {err}");
+                        let _ = tx_clone.send(AppEvent::AppUpdateStatus(st));
+                        ctx_clone.request_repaint();
+                        return;
+                    }
+                    let zip_path = tmp_dir.join(&asset_name);
+                    if let Err(err) = std::fs::write(&zip_path, &bytes) {
+                        st.downloading = false;
+                        st.status_text = format!("Không ghi được file cập nhật: {err}");
+                        let _ = tx_clone.send(AppEvent::AppUpdateStatus(st));
+                        ctx_clone.request_repaint();
+                        return;
+                    }
+                    let extract_dir = tmp_dir.join("extracted");
+                    let ps_quote = |p: &std::path::Path| {
+                        p.display().to_string().replace('\'', "''")
+                    };
+                    let expand_cmd = format!(
+                        "Expand-Archive -LiteralPath '{}' -DestinationPath '{}' -Force",
+                        ps_quote(&zip_path),
+                        ps_quote(&extract_dir)
+                    );
+                    let expand_ok = std::process::Command::new("powershell.exe")
+                        .args(["-NoProfile", "-NonInteractive", "-Command", &expand_cmd])
+                        .creation_flags(CREATE_NO_WINDOW)
+                        .status()
+                        .is_ok_and(|s| s.success());
+                    if !expand_ok {
+                        st.downloading = false;
+                        st.status_text = "Giải nén bản cập nhật thất bại.".to_string();
+                        let _ = tx_clone.send(AppEvent::AppUpdateStatus(st));
+                        ctx_clone.request_repaint();
+                        return;
+                    }
+                    let source_dir = if extract_dir.join("AloChat.exe").is_file() {
+                        extract_dir.clone()
+                    } else if extract_dir.join("AloChat-Windows/AloChat.exe").is_file() {
+                        extract_dir.join("AloChat-Windows")
+                    } else {
+                        st.downloading = false;
+                        st.status_text = "Không tìm thấy AloChat.exe trong gói cập nhật.".to_string();
+                        let _ = tx_clone.send(AppEvent::AppUpdateStatus(st));
+                        ctx_clone.request_repaint();
+                        return;
+                    };
+                    let Ok(target_exe) = std::env::current_exe() else {
+                        st.downloading = false;
+                        st.status_text = "Không xác định được đường dẫn ứng dụng hiện tại.".to_string();
+                        let _ = tx_clone.send(AppEvent::AppUpdateStatus(st));
+                        ctx_clone.request_repaint();
+                        return;
+                    };
+                    let Some(target_dir) = target_exe.parent() else {
+                        st.downloading = false;
+                        st.status_text = "Không xác định được thư mục cài đặt hiện tại.".to_string();
+                        let _ = tx_clone.send(AppEvent::AppUpdateStatus(st));
+                        ctx_clone.request_repaint();
+                        return;
+                    };
+
+                    let script = format!(
+                        "Start-Sleep -Seconds 1; Copy-Item -Path '{}\\*' -Destination '{}' -Recurse -Force; Start-Process -FilePath '{}'",
+                        ps_quote(&source_dir),
+                        ps_quote(target_dir),
+                        ps_quote(&target_exe),
+                    );
+                    if let Err(err) = std::process::Command::new("powershell.exe")
+                        .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+                        .creation_flags(CREATE_NO_WINDOW)
+                        .spawn()
+                    {
+                        st.downloading = false;
+                        st.status_text = format!("Không thể khởi chạy tiến trình cài đặt: {err}");
+                        let _ = tx_clone.send(AppEvent::AppUpdateStatus(st));
+                        ctx_clone.request_repaint();
+                        return;
+                    }
+                    std::process::exit(0);
+                }
+                #[cfg(not(any(target_os = "macos", windows)))]
                 {
                     st.downloading = false;
                     st.status_text = format!("Đã tải {} bytes ({asset_name}). Hãy giải nén thủ công.", bytes.len());
