@@ -578,6 +578,33 @@ fn default_github_update_repo() -> String {
     "phucph1998/alochat".to_string()
 }
 
+pub fn current_app_version() -> &'static str {
+    static VERSION: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    VERSION
+        .get_or_init(|| {
+            if let Ok(exe) = std::env::current_exe()
+                && let Some(contents_dir) = exe.parent().and_then(|p| p.parent())
+            {
+                let plist_path = contents_dir.join("Info.plist");
+                if let Ok(raw) = std::fs::read_to_string(&plist_path)
+                    && let Some(idx) = raw.find("<key>CFBundleShortVersionString</key>")
+                {
+                    let rest = &raw[idx..];
+                    if let Some(s_start) = rest.find("<string>")
+                        && let Some(s_end) = rest[s_start + 8..].find("</string>")
+                    {
+                        let ver = rest[s_start + 8..s_start + 8 + s_end].trim();
+                        if !ver.is_empty() {
+                            return ver.trim_start_matches(['v', 'V']).to_string();
+                        }
+                    }
+                }
+            }
+            env!("CARGO_PKG_VERSION").to_string()
+        })
+        .as_str()
+}
+
 fn default_translate_target_lang() -> String {
     "vi".to_string()
 }

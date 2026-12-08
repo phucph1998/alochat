@@ -29630,7 +29630,7 @@ async fn handle_authenticated_cmd(
                         .unwrap_or("")
                         .trim()
                         .to_string();
-                    let current = env!("CARGO_PKG_VERSION");
+                    let current = crate::state::current_app_version();
                     let asset = json
                         .get("assets")
                         .and_then(|v| v.as_array())
@@ -29692,7 +29692,6 @@ async fn handle_authenticated_cmd(
             asset_api_url,
             asset_name,
         } => {
-            let settings_arc = Arc::clone(&settings_state);
             let tx_clone = event_tx.clone();
             let ctx_clone = egui_ctx.clone();
             tokio::spawn(async move {

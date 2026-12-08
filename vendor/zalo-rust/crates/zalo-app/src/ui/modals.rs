@@ -4479,9 +4479,12 @@ fn draw_settings_modal(
                                 ));
                                 ui.add_space(4.0);
                                 ui.label(
-                                    RichText::new(format!("Phiên bản hiện tại: v{}", env!("CARGO_PKG_VERSION")))
-                                        .size(theme::scaled_size(12.0))
-                                        .color(pal.text_muted),
+                                    RichText::new(format!(
+                                        "Phiên bản hiện tại: v{}",
+                                        crate::state::current_app_version()
+                                    ))
+                                    .size(theme::scaled_size(12.0))
+                                    .color(pal.text_muted),
                                 );
                                 ui.add_space(6.0);
                                 ui.horizontal(|ui| {
@@ -4525,12 +4528,18 @@ fn draw_settings_modal(
                                     ) && ui
                                         .add_enabled(
                                             !busy,
-                                            Button::new(if state.app_update.downloading {
-                                                "Đang tải bản mới..."
-                                            } else {
-                                                "Tải & Cài đặt bản mới"
-                                            })
-                                            .fill(pal.accent_blue),
+                                            Button::new(
+                                                RichText::new(if state.app_update.downloading {
+                                                    "Đang tải bản mới..."
+                                                } else {
+                                                    "Tải & Cài đặt bản mới"
+                                                })
+                                                .size(theme::scaled_size(13.0))
+                                                .strong()
+                                                .color(Color32::WHITE),
+                                            )
+                                            .fill(pal.accent_blue)
+                                            .corner_radius(CornerRadius::same(8)),
                                         )
                                         .on_hover_cursor(CursorIcon::PointingHand)
                                         .clicked()
