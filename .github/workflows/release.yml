@@ -49,3 +49,39 @@ jobs:
           name: AloChat ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           generate_release_notes: true
           files: AloChat-macOS.zip
+
+  build-and-release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: vendor/zalo-rust
+
+      - name: Run Windows packaging test
+        run: python scripts/test-package-windows.py
+
+      - name: Build release binary
+        run: cargo build --locked --release --manifest-path vendor/zalo-rust/Cargo.toml
+
+      - name: Package AloChat-Windows.zip
+        shell: pwsh
+        env:
+          ALOCHAT_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          python scripts/package-windows.py release
+          Compress-Archive -Path dist\AloChat-Windows -DestinationPath AloChat-Windows.zip -Force
+
+      - name: Publish GitHub Release (Windows)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          name: AloChat ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: AloChat-Windows.zip
