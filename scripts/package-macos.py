@@ -44,10 +44,24 @@ with tempfile.TemporaryDirectory(prefix="alochat-icon-") as icon_tmp:
             filename = f"icon_{size}x{size}" + ("@2x" if scale == 2 else "") + ".png"
             subprocess.run(["/usr/bin/sips", "-z", pixels, pixels, str(source_png), "--out", str(iconset / filename)], check=True, capture_output=True)
     subprocess.run(["/usr/bin/iconutil", "-c", "icns", str(iconset), "-o", str(resources / "AloChat.icns")], check=True)
+import re
+
+def resolve_app_version(root_dir: Path) -> str:
+    env_ver = os.environ.get("ALOCHAT_VERSION", "").strip().lstrip("vV")
+    if env_ver:
+        return env_ver
+    cargo_path = root_dir / "vendor/zalo-rust/Cargo.toml"
+    if not cargo_path.is_file():
+        return "1.0.1"
+    cargo_toml = cargo_path.read_text(encoding="utf-8")
+    m = re.search(r'^version\s*=\s*"([^"]+)"', cargo_toml, re.MULTILINE)
+    return m.group(1) if m else "1.0.1"
+
+app_version = resolve_app_version(root)
 info = {
     "CFBundleDisplayName": "AloChat", "CFBundleName": "AloChat",
     "CFBundleIdentifier": "io.github.alochat.desktop", "CFBundleExecutable": "AloChat",
-    "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.1.0",
+    "CFBundlePackageType": "APPL", "CFBundleShortVersionString": app_version,
     "CFBundleVersion": "6", "AloChatBuildConfiguration": mode, "CFBundleIconFile": "AloChat.icns", "CFBundleIconName": "AloChat", "LSMinimumSystemVersion": "14.0",
     "NSHighResolutionCapable": True,
     "NSMicrophoneUsageDescription": "Ghi âm tin nhắn và gọi thoại khi bạn chọn chức năng ghi âm hoặc gọi.",

@@ -36,6 +36,8 @@ jobs:
         run: cargo build --locked --release --manifest-path vendor/zalo-rust/Cargo.toml
 
       - name: Package AloChat.app
+        env:
+          ALOCHAT_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
           python3 scripts/package-macos.py release
           ditto -c -k --sequesterRsrc --keepParent dist/AloChat.app AloChat-macOS.zip

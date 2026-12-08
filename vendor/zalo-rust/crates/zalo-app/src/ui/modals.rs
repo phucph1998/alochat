@@ -4501,25 +4501,6 @@ fn draw_settings_modal(
                                         settings_changed = true;
                                     }
                                 });
-                                ui.add_space(4.0);
-                                ui.horizontal(|ui| {
-                                    ui.label(
-                                        RichText::new("GitHub Token (Private):")
-                                            .size(theme::scaled_size(12.5))
-                                            .color(pal.text_secondary),
-                                    );
-                                    if ui
-                                        .add(
-                                            TextEdit::singleline(&mut state.settings.github_update_token)
-                                                .password(true)
-                                                .hint_text("Fine-grained PAT (Read Contents) - bỏ trống nếu Public")
-                                                .desired_width(240.0),
-                                        )
-                                        .changed()
-                                    {
-                                        settings_changed = true;
-                                    }
-                                });
                                 ui.add_space(6.0);
                                 ui.horizontal_wrapped(|ui| {
                                     let busy = state.app_update.checking || state.app_update.downloading;

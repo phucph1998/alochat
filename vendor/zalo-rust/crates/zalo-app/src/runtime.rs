@@ -29545,7 +29545,6 @@ async fn handle_authenticated_cmd(
             tokio::spawn(async move {
                 let s = settings_arc.lock().await.clone();
                 let repo = s.github_update_repo.trim().to_string();
-                let token = s.github_update_token.trim().to_string();
                 let mut st = crate::state::AppUpdateState {
                     checking: true,
                     status_text: "Đang kiểm tra bản cập nhật...".to_string(),
@@ -29562,87 +29561,128 @@ async fn handle_authenticated_cmd(
                     return;
                 }
 
-                let url = format!("https://api.github.com/repos/{repo}/releases/latest");
+                let latest_url = format!("https://api.github.com/repos/{repo}/releases/latest");
                 let http = zalo_proto::reqwest::Client::new();
-                let mut req = http
-                    .get(&url)
+                let resp_res = http
+                    .get(&latest_url)
                     .header("User-Agent", "AloChat-Updater")
-                    .header("Accept", "application/vnd.github+json");
-                if !token.is_empty() {
-                    req = req.bearer_auth(&token);
-                }
+                    .header("Accept", "application/vnd.github+json")
+                    .send()
+                    .await;
 
-                st.checking = false;
-                match req.send().await {
-                    Ok(resp) => {
-                        let status = resp.status();
-                        if !status.is_success() {
-                            st.status_text = if status.as_u16() == 404 && token.is_empty() {
-                                "Không tìm thấy release (nếu repo Private, hãy nhập GitHub Token Read-only).".to_string()
-                            } else {
-                                format!("Lỗi kiểm tra cập nhật (HTTP {}).", status.as_u16())
-                            };
-                        } else if let Ok(json) = resp.json::<serde_json::Value>().await {
-                            let tag = json
-                                .get("tag_name")
-                                .and_then(|v| v.as_str())
-                                .unwrap_or("")
-                                .trim()
-                                .to_string();
-                            let current = env!("CARGO_PKG_VERSION");
-                            let asset = json
-                                .get("assets")
-                                .and_then(|v| v.as_array())
-                                .and_then(|arr| {
-                                    arr.iter()
-                                        .find(|a| {
-                                            a.get("name")
-                                                .and_then(|n| n.as_str())
-                                                .is_some_and(|n| n.ends_with(".zip") && n.contains("macOS"))
-                                        })
-                                        .or_else(|| {
-                                            arr.iter().find(|a| {
-                                                a.get("name")
-                                                    .and_then(|n| n.as_str())
-                                                    .is_some_and(|n| n.ends_with(".zip"))
-                                            })
-                                        })
-                                });
-                            st.latest_tag = Some(tag.clone());
-                            if is_newer_semver(&tag, current) {
-                                if let Some(a) = asset {
-                                    let api_url = a
-                                        .get("url")
-                                        .and_then(|v| v.as_str())
-                                        .unwrap_or("")
-                                        .to_string();
-                                    let name = a
-                                        .get("name")
-                                        .and_then(|v| v.as_str())
-                                        .unwrap_or("AloChat-macOS.zip")
-                                        .to_string();
-                                    if !api_url.is_empty() {
-                                        st.asset_api_url = Some(api_url);
-                                        st.asset_name = Some(name);
-                                        st.status_text = format!(
-                                            "Có bản mới {tag} (hiện tại v{current}). Bấm Tải & Cài đặt để cập nhật."
-                                        );
-                                    } else {
-                                        st.status_text = format!("Có bản mới {tag}, nhưng chưa có tệp .zip.");
-                                    }
+                let release_json: Option<serde_json::Value> = match resp_res {
+                    Ok(resp) if resp.status().is_success() => resp.json::<serde_json::Value>().await.ok(),
+                    Ok(resp) if resp.status().as_u16() == 404 => {
+                        let list_url = format!("https://api.github.com/repos/{repo}/releases?per_page=1");
+                        match http
+                            .get(&list_url)
+                            .header("User-Agent", "AloChat-Updater")
+                            .header("Accept", "application/vnd.github+json")
+                            .send()
+                            .await
+                        {
+                            Ok(list_resp) if list_resp.status().is_success() => list_resp
+                                .json::<serde_json::Value>()
+                                .await
+                                .ok()
+                                .and_then(|v| v.as_array().and_then(|arr| arr.first().cloned())),
+                            Ok(list_resp) => {
+                                st.checking = false;
+                                st.status_text = if list_resp.status().as_u16() == 404 {
+                                    "Chưa có bản phát hành (Release) công khai nào trên GitHub.".to_string()
                                 } else {
-                                    st.status_text = format!("Có bản mới {tag}, nhưng chưa đính kèm tệp .zip.");
-                                }
-                            } else {
-                                st.status_text = format!("Bạn đang dùng bản mới nhất (v{current} / {tag}).");
+                                    format!("Lỗi kiểm tra cập nhật (HTTP {}).", list_resp.status().as_u16())
+                                };
+                                let _ = tx_clone.send(AppEvent::AppUpdateStatus(st));
+                                ctx_clone.request_repaint();
+                                return;
                             }
-                        } else {
-                            st.status_text = "Không đọc được phản hồi từ GitHub Releases.".to_string();
+                            Err(err) => {
+                                st.checking = false;
+                                st.status_text = format!("Không thể kết nối GitHub: {err}");
+                                let _ = tx_clone.send(AppEvent::AppUpdateStatus(st));
+                                ctx_clone.request_repaint();
+                                return;
+                            }
                         }
                     }
-                    Err(err) => {
-                        st.status_text = format!("Không thể kết nối GitHub: {err}");
+                    Ok(resp) => {
+                        st.checking = false;
+                        st.status_text = format!("Lỗi kiểm tra cập nhật (HTTP {}).", resp.status().as_u16());
+                        let _ = tx_clone.send(AppEvent::AppUpdateStatus(st));
+                        ctx_clone.request_repaint();
+                        return;
                     }
+                    Err(err) => {
+                        st.checking = false;
+                        st.status_text = format!("Không thể kết nối GitHub: {err}");
+                        let _ = tx_clone.send(AppEvent::AppUpdateStatus(st));
+                        ctx_clone.request_repaint();
+                        return;
+                    }
+                };
+
+                st.checking = false;
+                if let Some(json) = release_json {
+                    let tag = json
+                        .get("tag_name")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .trim()
+                        .to_string();
+                    let current = env!("CARGO_PKG_VERSION");
+                    let asset = json
+                        .get("assets")
+                        .and_then(|v| v.as_array())
+                        .and_then(|arr| {
+                            arr.iter()
+                                .find(|a| {
+                                    a.get("name")
+                                        .and_then(|n| n.as_str())
+                                        .is_some_and(|n| n.ends_with(".zip") && n.contains("macOS"))
+                                })
+                                .or_else(|| {
+                                    arr.iter().find(|a| {
+                                        a.get("name")
+                                            .and_then(|n| n.as_str())
+                                            .is_some_and(|n| n.ends_with(".zip"))
+                                    })
+                                })
+                        });
+                    st.latest_tag = Some(tag.clone());
+                    if is_newer_semver(&tag, current) {
+                        if let Some(a) = asset {
+                            let download_url = a
+                                .get("browser_download_url")
+                                .and_then(|v| v.as_str())
+                                .filter(|u| !u.trim().is_empty())
+                                .or_else(|| a.get("url").and_then(|v| v.as_str()))
+                                .unwrap_or("")
+                                .to_string();
+                            let name = a
+                                .get("name")
+                                .and_then(|v| v.as_str())
+                                .unwrap_or("AloChat-macOS.zip")
+                                .to_string();
+                            if !download_url.is_empty() {
+                                st.asset_api_url = Some(download_url);
+                                st.asset_name = Some(name);
+                                st.status_text = format!(
+                                    "Có bản mới {tag} (hiện tại v{current}). Bấm Tải & Cài đặt để cập nhật."
+                                );
+                            } else {
+                                st.status_text = format!("Có bản mới {tag}, nhưng chưa có tệp .zip.");
+                            }
+                        } else {
+                            st.status_text = format!("Có bản mới {tag}, nhưng chưa đính kèm tệp .zip.");
+                        }
+                    } else if tag.is_empty() {
+                        st.status_text = "Chưa có bản phát hành (Release) công khai nào trên GitHub.".to_string();
+                    } else {
+                        st.status_text = format!("Bạn đang dùng bản mới nhất (v{current} / {tag}).");
+                    }
+                } else {
+                    st.status_text = "Chưa có bản phát hành (Release) công khai nào trên GitHub.".to_string();
                 }
                 let _ = tx_clone.send(AppEvent::AppUpdateStatus(st));
                 ctx_clone.request_repaint();
@@ -29656,8 +29696,6 @@ async fn handle_authenticated_cmd(
             let tx_clone = event_tx.clone();
             let ctx_clone = egui_ctx.clone();
             tokio::spawn(async move {
-                let s = settings_arc.lock().await.clone();
-                let token = s.github_update_token.trim().to_string();
                 let mut st = crate::state::AppUpdateState {
                     downloading: true,
                     asset_api_url: Some(asset_api_url.clone()),
@@ -29671,10 +29709,9 @@ async fn handle_authenticated_cmd(
                 let http = zalo_proto::reqwest::Client::new();
                 let mut req = http
                     .get(&asset_api_url)
-                    .header("User-Agent", "AloChat-Updater")
-                    .header("Accept", "application/octet-stream");
-                if !token.is_empty() {
-                    req = req.bearer_auth(&token);
+                    .header("User-Agent", "AloChat-Updater");
+                if asset_api_url.starts_with("https://api.github.com/") {
+                    req = req.header("Accept", "application/octet-stream");
                 }
 
                 let bytes = match req.send().await {
