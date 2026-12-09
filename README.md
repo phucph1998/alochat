@@ -1,124 +1,174 @@
+<div align="center">
+
 # AloChat
 
-Ứng dụng nhắn tin desktop **native Rust** (`egui`) tối ưu cho macOS, tập trung vào hiệu năng cao, dung lượng nhẹ và trải nghiệm mượt mà.
+**Ứng dụng nhắn tin desktop native Rust cho macOS & Windows — nhẹ, nhanh, riêng tư.**
+
+Giao diện `egui` vẽ bằng GPU, lõi mạng & lưu trữ Rust (`Tokio` + `SQLite WAL`).<br>
+Không Electron, không Chromium, không Node.js.
+
+[![Phiên bản](https://img.shields.io/github/v/tag/phucph1998/alochat?label=phi%C3%AAn%20b%E1%BA%A3n&color=0068ff)](https://github.com/phucph1998/alochat/tags)
+[![Nền tảng](https://img.shields.io/badge/n%E1%BB%81n%20t%E1%BA%A3ng-macOS%2014%2B%20%C2%B7%20Windows%2010%2F11-111)](#build-và-đóng-gói)
+[![Rust](https://img.shields.io/badge/Rust-1.95%2B%20(Edition%202024)-000?logo=rust)](vendor/zalo-rust/Cargo.toml)
+[![Giấy phép](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-2ea44f)](vendor/zalo-rust/LICENSE)
+
+[Tính năng](#tính-năng) ·
+[Kiến trúc](#kiến-trúc) ·
+[Build trên macOS](#1-trên-macos) ·
+[Build trên Windows](#2-trên-windows) ·
+[Kiểm thử](#kiểm-thử) ·
+[Đóng góp](#đóng-góp) ·
+[Báo lỗi](https://github.com/phucph1998/alochat/issues)
+
+</div>
 
 ---
 
-## ⚠️ Tuyên bố miễn trừ trách nhiệm (Legal Disclaimer)
+## Vì sao là AloChat?
 
-> **Vui lòng đọc kỹ trước khi sử dụng hoặc đóng góp mã nguồn:**
->
-> 1. **Dự án độc lập & Phi thương mại:** **AloChat** là dự án mã nguồn mở độc lập do cộng đồng phát triển với mục đích nghiên cứu kỹ thuật, học tập ngôn ngữ Rust và tối ưu trải nghiệm desktop. Dự án **không liên kết, không được tài trợ, không được ủy quyền và không đại diện** cho Công ty Cổ phần VNG hay sản phẩm Zalo.
-> 2. **Nhãn hiệu & Quyền sở hữu trí tuệ:** Mọi tên gọi, nhãn hiệu hoặc dịch vụ bên thứ ba (nếu được đề cập trong tài liệu) đều thuộc quyền sở hữu của chủ sở hữu hợp pháp tương ứng. Repository này **không chứa và không phân phối** bộ cài đặt gốc, thư viện nhị phân độc quyền, hay tài nguyên đồ họa/logo có bản quyền của VNG / Zalo.
-> 3. **Trách nhiệm người dùng:** Phần mềm được cung cấp nguyên trạng (**"AS IS"**), không có bất kỳ bảo đảm nào. Người dùng tự chịu hoàn toàn trách nhiệm khi đăng nhập tài khoản cá nhân, tuân thủ Điều khoản sử dụng (Terms of Service) của nhà cung cấp dịch vụ, cũng như mọi rủi ro phát sinh trong quá trình sử dụng (bao gồm khả năng thay đổi giao thức hoặc hạn chế tài khoản từ phía máy chủ).
-> 4. **Liên hệ bản quyền (Takedown Notice):** Nếu bạn là chủ sở hữu quyền hợp pháp và cho rằng nội dung nào trong repository cần điều chỉnh hoặc gỡ bỏ, vui lòng mở Issue hoặc liên hệ trực tiếp với người duy trì repository để được xử lý kịp thời.
-
----
-
-## ✨ Tính năng chính
-
-- **Giao diện Native Rust (`egui`):** Khởi động nhanh, tiêu thụ RAM thấp, hỗ trợ đa cửa sổ và chế độ sáng/tối.
-- **Đăng nhập QR & Khôi phục phiên an toàn:**
-  - Quét mã QR từ điện thoại để đăng nhập.
-  - Phiên đăng nhập được mã hóa **AES-256-GCM** với khóa chính lưu trong **macOS Keychain**.
-- **Đồng bộ dữ liệu tốc độ cao:**
-  - Khởi tạo tài khoản, bạn bè, nhóm và xem trước hội thoại **song song** (`tokio::join!` + diff `version` nhóm + batch SQLite transaction).
-  - Tự động đồng bộ lịch sử tin nhắn từ điện thoại sau khi đăng nhập QR, tải song song nhiều đợt dữ liệu và **tự động tiếp tục** khi điện thoại khóa màn hình hoặc tạm tắt ứng dụng rồi mở lại.
-  - Tự động đối chiếu tên và ảnh đại diện cho hội thoại người lạ / Official Account và thành viên nhóm cộng đồng.
-- **Nhắn tin & Đa phương tiện:**
-  - Hỗ trợ nhắn tin 1-1, nhóm, tin nhắn ghim (kể cả nhảy tới tin nhắn ở lịch sử xa), mã hóa đầu cuối (E2EE), phản ứng, trả lời, chuyển tiếp.
-  - **Kho lưu trữ & Xem tất cả:** Tự động nạp toàn bộ ảnh, video, tệp và liên kết từ bộ nhớ cục bộ lẫn máy chủ; trình xem ảnh & phát video tích hợp (hỗ trợ tốc độ phát, toàn màn hình, làm mới liên kết media cũ).
-- **Tích hợp hệ điều hành macOS:**
-  - Thông báo native (Notification Center), badge số tin chưa đọc trên Dock, phím tắt và kiểm tra quyền Microphone/Camera trước khi gọi.
+| | |
+| :--- | :--- |
+| ⚡ **Nhẹ & Mượt** | Biên dịch native bằng Rust (`egui`), khởi động tức thì, tiêu thụ RAM thấp; không kèm trình duyệt nhúng. |
+| 🎨 **Giao diện thích ứng** | Hỗ trợ 4 chế độ màu (`Light`, `Dark`, `GlassLight`, `GlassDark`), đa cửa sổ (chính + popout), thu phóng cỡ chữ (`100%`/`130%`) và `VI`/`EN`. |
+| 💻 **Đa nền tảng thật sự** | Tích hợp trực tiếp cho cả **macOS** (`⌘`, Keychain, Notification Center, Dock badge) và **Windows** (`Ctrl`, Windows Toast, High Contrast, khay hệ thống). |
+| 🔒 **Riêng tư & Cục bộ** | Kết nối trực tiếp, không qua máy chủ trung gian. Session mã hóa **AES-256-GCM**, khóa lưu trong **macOS Keychain** (trên macOS); lịch sử nằm hoàn toàn trên máy bạn. |
+| 🗂️ **Đồng bộ & Lưu trữ** | Khởi tạo song song danh bạ/nhóm/hội thoại, đồng bộ lịch sử từ điện thoại, hỗ trợ sao lưu/khôi phục và `Cloud của tôi` (`zCloud`). |
 
 ---
 
-## 📁 Cấu trúc dự án
+## Tính năng
+
+### 💬 Nhắn tin & Cộng tác
+- Nhắn tin 1-1 và nhóm theo thời gian thực qua WebSocket; hỗ trợ mã hóa đầu cuối (**E2EE**).
+- Trả lời trích dẫn, chuyển tiếp, thả cảm xúc, thu hồi, chọn nhiều tin nhắn, tin nhắn ghim (nhảy tới lịch sử xa) và tin nhắn nhanh.
+- Hỗ trợ tạo **nhắc hẹn**, **bình chọn** nhóm và **giao việc** trực tiếp trong workspace.
+
+### 🖼️ Đa phương tiện & Lưu trữ
+- Gửi ảnh, video, tệp, thư mục, danh thiếp, GIF/Sticker/Emoji và ghi âm tin nhắn thoại.
+- Trình xem ảnh và trình phát video tích hợp (tốc độ phát, toàn màn hình), chụp màn hình và `Cloud của tôi` (`zCloud`).
+
+### 🔐 Đăng nhập & Bảo mật
+- Đăng nhập bằng **quét mã QR** từ điện thoại hoặc khôi phục phiên đã mã hóa.
+- Khóa ứng dụng cục bộ, ẩn trạng thái truy cập và tách biệt dữ liệu theo tài khoản.
+
+---
+
+## Kiến trúc
 
 ```text
-.
-├── README.md
-├── THIRD_PARTY_NOTICES.md
-├── scripts/
-│   ├── package-macos.py          # Đóng gói bundle AloChat.app (debug/release) & ký ad-hoc
-│   └── test-package-macos.py     # Kiểm thử đóng gói macOS trong môi trường cô lập
-├── rust/                         # Workspace/tài liệu nghiên cứu giao thức Rust thuần
-└── vendor/zalo-rust/
-    ├── Cargo.toml
-    ├── Cargo.lock
-    ├── LICENSE                   # Giấy phép MIT của dự án nền ZaloRust
-    └── crates/
-        ├── zalo-proto/           # Giao thức mạng, xác thực, WebSocket, giải mã sync
-        ├── zalo-store/           # Lưu trữ SQLite (WAL) & mã hóa session vault
-        └── zalo-app/             # Ứng dụng desktop egui, runtime & đồng bộ
+┌──────────────────────────────────┐   UiCommand / AppEvent   ┌──────────────────────────────────┐
+│      zalo-app (egui + OS)        │ ◀──────────────────────▶ │     Runtime & Services (Tokio)   │
+│ • Danh sách hội thoại, Chat view │                          │ • zalo-proto: HTTP/WS & E2EE     │
+│ • Popout, Modals, i18n, Theme    │                          │ • zalo-store: SQLite WAL & Vault │
+│ • macOS / Windows native bridges │                          │ • Media cache & Sync lịch sử     │
+└──────────────────────────────────┘                          └──────────────────────────────────┘
 ```
+
+| Thư mục / Crate | Vai trò |
+| :--- | :--- |
+| [`vendor/zalo-rust/crates/zalo-app`](vendor/zalo-rust/crates/zalo-app) | Giao diện desktop `egui`, `AppState`, runtime async, i18n (`VI`/`EN`), theme và tích hợp macOS/Windows |
+| [`vendor/zalo-rust/crates/zalo-proto`](vendor/zalo-rust/crates/zalo-proto) | Giao thức mạng, xác thực, WebSocket, upload/download media và giải mã sync |
+| [`vendor/zalo-rust/crates/zalo-store`](vendor/zalo-rust/crates/zalo-store) | Lưu trữ SQLite (WAL), FTS tìm kiếm và mã hóa session vault (`AES-256-GCM`) |
+| [`scripts`](scripts) | Script đóng gói và kiểm thử đóng gói cô lập cho macOS (`package-macos.py`) & Windows (`package-windows.py`) |
+| [`reports`](reports) | Báo cáo kiểm tra và hiệu chỉnh UI/UX |
 
 ---
 
-## 🚀 Yêu cầu & Hướng dẫn Build / Cài đặt (macOS)
+## Build và Đóng gói
 
-### Yêu cầu hệ thống
-- **macOS 14.0+** (Apple Silicon / Intel)
-- **Xcode Command Line Tools** (`xcode-select --install`)
-- **Rust toolchain** (khuyến nghị bản ổn định mới nhất, đi kèm `cargo`)
-- **Python 3** (dùng cho script đóng gói `AloChat.app`)
+### Yêu cầu chung
+- **Rust toolchain:** **1.95 trở lên** (Rust Edition 2024, khai báo tại [vendor/zalo-rust/Cargo.toml](vendor/zalo-rust/Cargo.toml)).
+- **Python 3.10+:** Dùng cho các script đóng gói và kiểm thử trong `scripts/`.
 
-### Build bản Release & Đóng gói `.app`
+### 1. Trên macOS
+
+**Yêu cầu:** macOS 14.0+ (Apple Silicon hoặc Intel) và Xcode Command Line Tools (`xcode-select --install`).
 
 ```sh
-# 1. Biên dịch bản release tối ưu
-cargo build --locked --release --manifest-path vendor/zalo-rust/Cargo.toml
+# 1. Chạy thử ở chế độ dev
+cargo run --locked --manifest-path vendor/zalo-rust/Cargo.toml -p zalo-app
 
-# 2. Đóng gói ra dist/AloChat.app
+# 2. Biên dịch bản release tối ưu
+cargo build --locked --release --manifest-path vendor/zalo-rust/Cargo.toml -p zalo-app
+
+# 3. Đóng gói ra dist/AloChat.app
 python3 scripts/package-macos.py release
 
-# 3. (Tuỳ chọn) Cài vào thư mục Applications
-cp -R dist/AloChat.app /Applications/AloChat.app
+# 4. (Tùy chọn) Cài đặt vào /Applications
+ditto dist/AloChat.app /Applications/AloChat.app
 ```
 
-> **Lưu ý khi build local (ad-hoc codesign):**  
-> Bản build cục bộ được ký ad-hoc (`codesign --sign -`), chưa qua Apple Notarization. Mỗi lần thay đổi binary mới, macOS có thể yêu cầu bạn cấp lại quyền **Keychain** hoặc **Thông báo / Micro / Camera** một lần.
+> **Lưu ý ad-hoc codesign:** Bản build local được ký ad-hoc (`codesign --sign -`), chưa qua Apple Notarization. Sau mỗi lần thay binary mới, macOS có thể hỏi lại quyền **Keychain**, **Thông báo**, **Micro/Camera** hoặc **Ghi màn hình** một lần.
+
+### 2. Trên Windows
+
+**Yêu cầu:** Windows 10 / 11 (64-bit), **Visual Studio Build Tools 2022** (workload *Desktop development with C++* + Windows 10/11 SDK) và toolchain `x86_64-pc-windows-msvc` qua [rustup.rs](https://rustup.rs).
+
+```powershell
+# 1. Chạy thử ở chế độ dev
+cargo run --locked --manifest-path vendor/zalo-rust/Cargo.toml -p zalo-app
+
+# 2. Biên dịch bản release tối ưu
+cargo build --locked --release --manifest-path vendor/zalo-rust/Cargo.toml -p zalo-app
+
+# 3. Đóng gói ra dist/AloChat-Windows/AloChat.exe
+python scripts/package-windows.py release
+```
+
+> **Lưu ý trên Windows:** Gói phát hành tại `dist/AloChat-Windows/AloChat.exe` đi kèm `VERSION`, `ZaloRust-MIT-LICENSE.txt` và `THIRD_PARTY_NOTICES.md`. Lần đầu chạy bản build chưa ký Authenticode, Windows SmartScreen có thể hiển thị cảnh báo *Unknown publisher*.
 
 ---
 
-## 🧪 Kiểm thử (Testing)
+## Kiểm thử
 
-Chạy các bộ kiểm thử đơn vị và kiểm thử đóng gói:
+Chạy toàn bộ unit test của workspace và script kiểm thử đóng gói trước khi mở Pull Request:
 
 ```sh
-# Kiểm thử giao thức & lưu trữ SQLite
-cargo test --locked --manifest-path vendor/zalo-rust/Cargo.toml -p zalo-proto -p zalo-store
+# Kiểm thử unit test toàn workspace (zalo-proto, zalo-store, zalo-app)
+cargo test --locked --manifest-path vendor/zalo-rust/Cargo.toml -p zalo-proto -p zalo-store -p zalo-app
 
-# Kiểm thử runtime & đồng bộ tin nhắn trên app
-cargo test --locked --manifest-path vendor/zalo-rust/Cargo.toml -p zalo-app runtime::tests
-cargo test --locked --manifest-path vendor/zalo-rust/Cargo.toml -p zalo-app message_sync::tests
-
-# Kiểm thử quy trình đóng gói macOS bundle
+# Kiểm thử đóng gói macOS (trên macOS)
 python3 scripts/test-package-macos.py
+
+# Kiểm thử đóng gói Windows (trên mọi nền tảng có Python 3)
+python3 scripts/test-package-windows.py
 ```
 
 ---
 
-## 🔒 Dữ liệu cục bộ & Quyền riêng tư
+## Quyền riêng tư và Bảo mật
 
-- Toàn bộ tin nhắn, danh bạ và cache media được lưu **cục bộ trên máy người dùng** (SQLite WAL + thư mục profile ứng dụng).
-- Thông tin đăng nhập nhạy cảm được mã hóa bằng **AES-256-GCM** trước khi ghi xuống đĩa; khóa mã hóa được bảo vệ bởi **macOS Keychain**.
-- Ứng dụng không gửi dữ liệu cá nhân hay telemetry tới bất kỳ máy chủ trung gian nào của bên thứ ba.
-
----
-
-## 🤝 Đóng góp (Contributing)
-
-Rất hoan nghênh cộng đồng đóng góp Pull Request, báo lỗi (Issue) hoặc đề xuất tối ưu hiệu năng/giao diện!
-
-Khi đóng góp mã nguồn, vui lòng tuân thủ:
-1. Chạy `cargo test` và `python3 scripts/test-package-macos.py` trước khi gửi PR.
-2. **Tuyệt đối không commit** bất kỳ tệp nào chứa dữ liệu cá nhân (`*.db`, `session.dat`, `accounts.dat`, `cookies.json`) hoặc tài nguyên/binary/bộ cài độc quyền của bên thứ ba (`*.dmg`, `*.node`, logo thương hiệu gốc).
-3. Giữ nguyên các thông báo bản quyền và giấy phép mã nguồn mở hiện có.
+- AloChat kết nối trực tiếp tới máy chủ dịch vụ, **không gửi dữ liệu cá nhân hay telemetry** tới bất kỳ máy chủ trung gian nào.
+- Tin nhắn, danh bạ và media cache được lưu **cục bộ trên máy người dùng** (SQLite WAL + thư mục profile ứng dụng).
+- Thông tin phiên đăng nhập nhạy cảm được mã hóa bằng **AES-256-GCM** (trên macOS, khóa chính được bảo vệ bởi **macOS Keychain**).
 
 ---
 
-## 📄 Bản quyền & Ghi nhận bên thứ ba
+## Đóng góp
 
-- Phần lõi desktop `vendor/zalo-rust` kế thừa và phát triển trên nền tảng [PhamTriHien/ZaloRust](https://github.com/PhamTriHien/ZaloRust) theo giấy phép **MIT** — xem chi tiết tại [vendor/zalo-rust/LICENSE](vendor/zalo-rust/LICENSE).
-- Danh sách đầy đủ các công cụ và ghi nhận bên thứ ba xem tại [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Rất hoan nghênh cộng đồng đóng góp Pull Request, báo lỗi (Issue), tối ưu hiệu năng hoặc hoàn thiện trải nghiệm trên cả **macOS** và **Windows**:
+
+1. **Báo lỗi / Đề xuất:** Mở [Issue](https://github.com/phucph1998/alochat/issues/new/choose), ghi rõ hệ điều hành (`macOS` / `Windows`), phiên bản app và các bước tái hiện. **Che toàn bộ thông tin cá nhân** trong ảnh chụp màn hình hoặc log.
+2. **Nhánh làm việc & PR:** Tạo nhánh từ `main` với tên rõ ràng (`feat/...`, `fix/...`, `docs/...`, `chore/...`). Giữ phạm vi thay đổi gọn, dễ review.
+3. **Chuẩn đa nền tảng (macOS & Windows):**
+   - Kiểm tra tách biệt hành vi theo `cfg!(target_os = "macos")` và `cfg!(target_os = "windows")` cho phím tắt (`⌘`/`⌥` vs `Ctrl`/`Alt`), thông báo hệ thống, cửa sổ, chụp màn hình và High Contrast.
+   - Mọi chuỗi giao diện mới phải đi qua `crate::i18n::tr(...)` và có đủ bản dịch `VI`/`EN` trong [`i18n.rs`](vendor/zalo-rust/crates/zalo-app/src/i18n.rs).
+   - Các nút/control tương tác phải có nhãn Accessibility (`widget_info`) và độ tương phản đạt chuẩn.
+4. **Kiểm chứng bắt buộc:** `cargo test` (kèm unit test hồi quy cho bug logic/parser đã sửa) + `test-package-macos.py` / `test-package-windows.py` đều phải PASS.
+5. **Không bao giờ commit:**
+   - Dữ liệu cá nhân (`*.db`, `session.dat`, `accounts.dat`, `cookies.json`, ảnh chụp màn hình hoặc dump AX chứa dữ liệu tài khoản thật).
+   - Thư mục build (`target/`, `dist/`) hoặc tài nguyên/binary độc quyền của bên thứ ba (`*.dmg`, `*.node`, logo thương hiệu gốc).
+
+---
+
+## Giấy phép, Ghi nhận và Miễn trừ trách nhiệm
+
+- Phần lõi desktop `vendor/zalo-rust` kế thừa và phát triển trên nền tảng [PhamTriHien/ZaloRust](https://github.com/PhamTriHien/ZaloRust) theo giấy phép **MIT** — xem [vendor/zalo-rust/LICENSE](vendor/zalo-rust/LICENSE).
+- Danh sách công cụ và ghi nhận bên thứ ba xem tại [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+> [!IMPORTANT]
+> **Tuyên bố miễn trừ trách nhiệm (Legal Disclaimer):**
+> 1. **AloChat** là dự án mã nguồn mở độc lập, phi thương mại, nhằm mục đích nghiên cứu kỹ thuật Rust và tối ưu trải nghiệm desktop; **không liên kết, không được tài trợ, không được ủy quyền và không đại diện** cho Công ty Cổ phần VNG hay sản phẩm Zalo.
+> 2. Repository này **không chứa và không phân phối** bộ cài đặt gốc, thư viện nhị phân độc quyền hay tài nguyên/logo có bản quyền của VNG / Zalo. Mọi nhãn hiệu (nếu được nhắc tới) thuộc quyền sở hữu của chủ sở hữu hợp pháp tương ứng.
+> 3. Phần mềm được cung cấp nguyên trạng (**"AS IS"**), không có bất kỳ bảo đảm nào. Người dùng tự chịu trách nhiệm khi đăng nhập và sử dụng phù hợp với Điều khoản dịch vụ của nhà cung cấp.
+> 4. Nếu bạn là chủ sở hữu quyền hợp pháp và cần yêu cầu điều chỉnh/gỡ bỏ nội dung (Takedown Notice), vui lòng mở Issue hoặc liên hệ trực tiếp với người duy trì repository.
