@@ -237,6 +237,10 @@ impl MediaCache {
     pub async fn get_cached_bytes(&self, url: &str) -> Option<Vec<u8>> {
         let path = self.cached_path(url);
         let bytes = tokio::fs::read(&path).await.ok()?;
+        if bytes.is_empty() {
+            let _ = tokio::fs::remove_file(&path).await;
+            return None;
+        }
         touch_mtime(&path);
         Some(bytes)
     }
@@ -273,6 +277,12 @@ impl MediaCache {
         }
 
         let bytes = response.bytes().await?.to_vec();
+        if bytes.is_empty() {
+            return Err(StoreError::Io(std::io::Error::new(
+                std::io::ErrorKind::UnexpectedEof,
+                "empty media response",
+            )));
+        }
         let dest = self.cached_path(url);
         self.write_atomic_async(&dest, &bytes).await?;
         Ok(bytes)
@@ -285,7 +295,7 @@ impl MediaCache {
         let dest = self.cached_path(url);
         if tokio::fs::metadata(&dest)
             .await
-            .is_ok_and(|m| m.is_file())
+            .is_ok_and(|m| m.is_file() && m.len() > 0)
         {
             touch_mtime(&dest);
             return Ok(dest);
@@ -297,7 +307,7 @@ impl MediaCache {
 
         if tokio::fs::metadata(&dest)
             .await
-            .is_ok_and(|m| m.is_file())
+            .is_ok_and(|m| m.is_file() && m.len() > 0)
         {
             touch_mtime(&dest);
             return Ok(dest);

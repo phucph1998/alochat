@@ -90,7 +90,7 @@ fn main() -> eframe::Result {
         .with_inner_size([geom.width, geom.height])
         .with_min_inner_size([820.0, 560.0])
         .with_transparent(zalo_app::platform::supports_transparent_window_backdrop())
-        .with_title("Zalo");
+        .with_title("AloChat");
     if let (Some(x), Some(y)) = (geom.x, geom.y) {
         viewport = viewport.with_position([x, y]);
     }

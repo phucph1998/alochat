@@ -22632,9 +22632,27 @@ async fn handle_authenticated_cmd(
                     }
                 }
 
-                // Always send non-empty text as its own message alongside attachments so captions are never lost.
-                let first_is_desc_image = false;
-                let will_send_text = !text.is_empty();
+                let first_is_desc_image = reply_to.is_none()
+                    && ordered_atts.len() == 1
+                    && video_atts.is_empty()
+                    && folder_atts.is_empty()
+                    && matches!(
+                        ordered_atts[0]
+                            .filename
+                            .rsplit('.')
+                            .next()
+                            .unwrap_or("")
+                            .to_ascii_lowercase()
+                            .as_str(),
+                        "jpg" | "jpeg" | "png" | "webp" | "bmp"
+                    );
+                let first_is_desc_video = reply_to.is_none()
+                    && ordered_atts.is_empty()
+                    && folder_atts.is_empty()
+                    && video_atts.len() == 1;
+                let will_send_text = !text.is_empty()
+                    && !first_is_desc_image
+                    && !first_is_desc_video;
                 let non_video_cid_count =
                     (i64::from(will_send_text) + ordered_atts.len() as i64).max(1);
                 let base_cid = alloc_monotonic_client_ids(&next_cid_arc, non_video_cid_count);
@@ -22802,6 +22820,16 @@ async fn handle_authenticated_cmd(
                     } else {
                         None
                     };
+                    let video_title = if first_is_desc_video && vidx == 0 && !text.is_empty() {
+                        text.as_str()
+                    } else {
+                        vatt.filename.as_str()
+                    };
+                    let video_content_text = if first_is_desc_video && vidx == 0 && !text.is_empty() {
+                        format!("[Video] {text}")
+                    } else {
+                        "[Video]".to_string()
+                    };
                     let dbm = DbMessage {
                         id: 0,
                         msg_id: String::new(),
@@ -22811,9 +22839,9 @@ async fn handle_authenticated_cmd(
                         uid_from: client.uid().to_string(),
                         sender_name: "Bạn".to_string(),
                         msg_type: "chat.video.msg".to_string(),
-                        content_text: "[Video]".to_string(),
+                        content_text: video_content_text,
                         content_json: serde_json::json!({
-                            "title": vatt.filename,
+                            "title": video_title,
                             "params": serde_json::json!({ "fileSize": vatt.size_bytes }).to_string(),
                         })
                         .to_string(),
@@ -23494,6 +23522,11 @@ async fn handle_authenticated_cmd(
                                 tx_clone.clone(),
                                 ctx_clone.clone(),
                             );
+                            let video_title = if first_is_desc_video && vidx == 0 && !text.is_empty() {
+                                text.as_str()
+                            } else {
+                                vatt.filename.as_str()
+                            };
                             let video_res = client
                                 .upload_and_send_video_with_progress_cancel_and_quote(
                                     &thread.thread_id,
@@ -23503,7 +23536,7 @@ async fn handle_authenticated_cmd(
                                     probe.width,
                                     probe.height,
                                     probe.duration_ms,
-                                    &vatt.filename,
+                                    video_title,
                                     vbase_cid,
                                     Some(thread_ttl_i64),
                                     urgency_enum,
@@ -23539,7 +23572,7 @@ async fn handle_authenticated_cmd(
                                     vmsg.msg_id = vres.msg_id.clone();
                                     vmsg.delivery_state = delivery_state::SENT;
                                     vmsg.content_json = serde_json::json!({
-                                        "title": vatt.filename,
+                                        "title": video_title,
                                         "href": vres.video_url,
                                         "thumb": vres.thumb_url,
                                         "params": serde_json::json!({
@@ -26738,7 +26771,18 @@ async fn handle_authenticated_cmd(
             let tx_clone = event_tx.clone();
             let ctx_clone = egui_ctx.clone();
             tokio::spawn(async move {
-                let items = client.get_gif_trending(0, 30).await.unwrap_or_default();
+                let mut items = match client.get_gif_trending(0, 30).await {
+                    Ok(v) => v,
+                    Err(err) => {
+                        tracing::warn!(error = %err, "get_gif_trending failed");
+                        Vec::new()
+                    }
+                };
+                if items.is_empty()
+                    && let Ok(sugg) = client.get_stickers_suggest_full("haha").await
+                {
+                    items = sugg.sugg_gif;
+                }
                 let _ = tx_clone.send(AppEvent::GifTrendingLoaded(items));
                 ctx_clone.request_repaint();
             });
@@ -26767,7 +26811,19 @@ async fn handle_authenticated_cmd(
             let tx_clone = event_tx.clone();
             let ctx_clone = egui_ctx.clone();
             tokio::spawn(async move {
-                let items = client.search_gif(&query, 0, 30).await.unwrap_or_default();
+                let mut items = match client.search_gif(&query, 0, 30).await {
+                    Ok(v) => v,
+                    Err(err) => {
+                        tracing::warn!(query = %query, error = %err, "search_gif failed");
+                        Vec::new()
+                    }
+                };
+                if items.is_empty()
+                    && !query.trim().is_empty()
+                    && let Ok(sugg) = client.get_stickers_suggest_full(query.trim()).await
+                {
+                    items = sugg.sugg_gif;
+                }
                 let _ = tx_clone.send(AppEvent::GifSearchResults { query, items });
                 ctx_clone.request_repaint();
             });
@@ -32055,9 +32111,18 @@ async fn handle_authenticated_cmd(
                         });
                     }
                     Err(err) => {
+                        tracing::warn!(error = %err, "list_catalogs failed");
+                        let raw_err = err.to_string();
+                        let friendly_msg = if raw_err.contains("113")
+                            || raw_err.to_ascii_lowercase().contains("permission")
+                        {
+                            "Tài khoản hiện tại chưa được cấp quyền sử dụng Danh mục sản phẩm.".to_string()
+                        } else {
+                            friendly_error_text("Không tải được danh mục sản phẩm", &err)
+                        };
                         let _ = tx_clone.send(AppEvent::CatalogOperationResult {
                             ok: false,
-                            message: friendly_error_text("Không tải được danh mục sản phẩm", &err),
+                            message: friendly_msg,
                         });
                     }
                 }
@@ -35240,9 +35305,14 @@ async fn handle_authenticated_cmd(
             let tx_clone = event_tx.clone();
             let ctx_clone = egui_ctx.clone();
             tokio::spawn(async move {
-                if let Ok(cats) = client.get_giphy_categories(0, 50).await {
-                    let _ = tx_clone.send(AppEvent::GiphyCategoriesLoaded(cats));
-                    ctx_clone.request_repaint();
+                match client.get_giphy_categories(0, 50).await {
+                    Ok(cats) => {
+                        let _ = tx_clone.send(AppEvent::GiphyCategoriesLoaded(cats));
+                        ctx_clone.request_repaint();
+                    }
+                    Err(err) => {
+                        tracing::warn!(error = %err, "get_giphy_categories failed");
+                    }
                 }
             });
         }
@@ -35308,9 +35378,10 @@ async fn handle_authenticated_cmd(
                         };
                         persist_settings(&db_clone, &updated);
                         platform::set_ui_language(&updated.ui_language);
+                        let lang_for_toast = updated.ui_language.clone();
                         let _ = tx_clone.send(AppEvent::SettingsLoaded(updated));
                         let _ = tx_clone.send(AppEvent::Toast {
-                            text: "Đã cập nhật ngôn ngữ hồ sơ.".into(),
+                            text: crate::i18n::tr(&lang_for_toast, "Đã cập nhật ngôn ngữ hồ sơ.").into(),
                             is_error: false,
                         });
                     }
@@ -39150,6 +39221,7 @@ fn spawn_load_image(
                     }
                     None => {
                         tracing::warn!(key = %key, "spawn_load_image decode failed");
+                        let _ = tokio::fs::remove_file(cache.cached_path(&url)).await;
                         let _ = event_tx.send(AppEvent::ImageFailed { key });
                     }
                 }

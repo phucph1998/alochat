@@ -1,0 +1,31 @@
+theme,foreground,background,ratio,benchmark,meets_benchmark,scope
+LIGHT,text_primary,card_bg,17.098,4.5,True,source token pair; actual widget use must be checked
+LIGHT,text_primary,input_bg,15.264,4.5,True,source token pair; actual widget use must be checked
+LIGHT,text_primary,chat_bg,14.484,4.5,True,source token pair; actual widget use must be checked
+LIGHT,text_primary,selected_bg,14.947,4.5,True,source token pair; actual widget use must be checked
+LIGHT,text_secondary,card_bg,5.567,4.5,True,source token pair; actual widget use must be checked
+LIGHT,text_secondary,input_bg,4.970,4.5,True,source token pair; actual widget use must be checked
+LIGHT,text_secondary,chat_bg,4.716,4.5,True,source token pair; actual widget use must be checked
+LIGHT,text_secondary,selected_bg,4.866,4.5,True,source token pair; actual widget use must be checked
+LIGHT,text_muted,card_bg,5.736,4.5,True,source token pair; actual widget use must be checked
+LIGHT,text_muted,input_bg,5.121,4.5,True,source token pair; actual widget use must be checked
+LIGHT,text_muted,chat_bg,4.859,4.5,True,source token pair; actual widget use must be checked
+LIGHT,text_muted,selected_bg,5.014,4.5,True,source token pair; actual widget use must be checked
+LIGHT,control_border,card_bg,3.756,3.0,True,boundary benchmark; decorative borders exempt
+LIGHT,control_border,input_bg,3.353,3.0,True,boundary benchmark; decorative borders exempt
+LIGHT,white,primary_btn_bg,4.747,4.5,True,primary button label
+DARK,text_primary,card_bg,11.716,4.5,True,source token pair; actual widget use must be checked
+DARK,text_primary,input_bg,13.578,4.5,True,source token pair; actual widget use must be checked
+DARK,text_primary,chat_bg,13.578,4.5,True,source token pair; actual widget use must be checked
+DARK,text_primary,selected_bg,9.761,4.5,True,source token pair; actual widget use must be checked
+DARK,text_secondary,card_bg,6.594,4.5,True,source token pair; actual widget use must be checked
+DARK,text_secondary,input_bg,7.642,4.5,True,source token pair; actual widget use must be checked
+DARK,text_secondary,chat_bg,7.642,4.5,True,source token pair; actual widget use must be checked
+DARK,text_secondary,selected_bg,5.494,4.5,True,source token pair; actual widget use must be checked
+DARK,text_muted,card_bg,5.930,4.5,True,source token pair; actual widget use must be checked
+DARK,text_muted,input_bg,6.872,4.5,True,source token pair; actual widget use must be checked
+DARK,text_muted,chat_bg,6.872,4.5,True,source token pair; actual widget use must be checked
+DARK,text_muted,selected_bg,4.940,4.5,True,source token pair; actual widget use must be checked
+DARK,control_border,card_bg,3.405,3.0,True,boundary benchmark; decorative borders exempt
+DARK,control_border,input_bg,3.946,3.0,True,boundary benchmark; decorative borders exempt
+DARK,white,primary_btn_bg,4.747,4.5,True,primary button label

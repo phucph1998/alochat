@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-08",
+  "method": "native egui: Taste app-screen review + Impeccable native/source audit + macOS AX",
+  "app_path": "/Applications/AloChat.app",
+  "version": "1.0.1",
+  "binary_sha256": "3419b6d5c81f688a4d73ba852544c35552deafb9da67782bd13f885c16bfba6a",
+  "inventory_items": 68,
+  "modal_variants": 58,
+  "runtime_items_observed_partially": 30,
+  "raw_captures": 78,
+  "findings": {
+    "P1": 2,
+    "P2": 12
+  },
+  "evidence_directory": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit",
+  "source_not_edited": true,
+  "screenshots_in_repository": false,
+  "main_min_size_source": [
+    820,
+    560
+  ],
+  "main_window_test_sizes_verified": false,
+  "theme_modes_seen": [
+    "Light",
+    "Dark",
+    "GlassLight",
+    "GlassDark"
+  ],
+  "languages_seen": [
+    "vi",
+    "en (partial)"
+  ],
+  "font_scales_seen": [
+    1.0,
+    1.3
+  ]
+}

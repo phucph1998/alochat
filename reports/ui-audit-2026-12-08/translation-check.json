@@ -1,0 +1,11 @@
+{
+  "method": "Exact static match in tr dictionary; dynamic strings require separate review",
+  "checked": {
+    "Cập nhật ứng dụng (GitHub Releases)": false,
+    "Phiên bản hiện tại:": false,
+    "Repo GitHub:": false,
+    "Kiểm tra cập nhật": false,
+    "Tải & Cài đặt bản mới": false,
+    "Tự động theo Windows": true
+  }
+}

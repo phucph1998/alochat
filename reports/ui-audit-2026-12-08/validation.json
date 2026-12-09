@@ -1,0 +1,28 @@
+{
+  "result": "PASS",
+  "counts": {
+    "inventory": 68,
+    "coverage": 68,
+    "runtime_states": {
+      "not_tested": 38,
+      "observed_partial": 28,
+      "observed_ax_only": 2
+    },
+    "runtime-cases": 78,
+    "findings": 14,
+    "priorities": {
+      "P1": 2,
+      "P2": 12
+    },
+    "captures": 78
+  },
+  "checks": [
+    "Capture SHA256 fingerprints",
+    "Referenced evidence files",
+    "Report local links",
+    "Required finding fields",
+    "No image/video/PDF files inside report directory",
+    "Inventory, coverage and summary consistency"
+  ],
+  "errors": []
+}

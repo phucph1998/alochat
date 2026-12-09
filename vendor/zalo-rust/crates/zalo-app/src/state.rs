@@ -5810,6 +5810,10 @@ fn format_last_online_i18n_at(last_online_ms: i64, now_ms: i64, lang: &str) -> S
         return String::new();
     }
     let ts_ms = normalize_epoch_ms(last_online_ms);
+    // Guard against epoch-near sentinel values (e.g. 1, 1000) before Zalo existed (2005-01-01Z).
+    if ts_ms < 1_104_537_600_000 {
+        return String::new();
+    }
     let diff_secs = ((now_ms - ts_ms) / 1000).max(0);
     if diff_secs < 60 {
         crate::i18n::tr(lang, "Truy cập vừa xong").to_string()
@@ -10630,5 +10634,25 @@ mod tests {
         assert_eq!(parse_numeric_msg_id("-42"), None);
         assert_eq!(parse_numeric_msg_id("local_1"), None);
         assert_eq!(parse_numeric_msg_id(""), None);
+    }
+
+    #[test]
+    fn format_last_online_ignores_epoch_sentinels_and_formats_valid_timestamps() {
+        let now_ms = 1_796_716_800_000_i64; // ~2026-12-08
+        assert_eq!(format_last_online_i18n_at(0, now_ms, "vi"), "");
+        assert_eq!(format_last_online_i18n_at(-1, now_ms, "vi"), "");
+        assert_eq!(format_last_online_i18n_at(1, now_ms, "vi"), "");
+        assert_eq!(format_last_online_i18n_at(1_000, now_ms, "vi"), "");
+        assert_eq!(format_last_online_i18n_at(86_400_000, now_ms, "vi"), "");
+
+        let two_hours_ago = now_ms - 2 * 3_600 * 1000;
+        assert_eq!(
+            format_last_online_i18n_at(two_hours_ago, now_ms, "vi"),
+            "Truy cập 2 giờ trước"
+        );
+        assert_eq!(
+            format_last_online_i18n_at(two_hours_ago, now_ms, "en"),
+            "Active 2 hr ago"
+        );
     }
 }

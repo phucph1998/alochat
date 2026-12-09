@@ -1,0 +1,69 @@
+id,surface,source,kind,source_function,source_line
+S01,Đăng nhập QR / mật khẩu / OTP / khôi phục phiên,login_view.rs,screen,,
+S02,Shell / danh sách hội thoại / tìm kiếm / bộ lọc,conversation_list.rs,screen,,
+S03,Chat cá nhân / nhóm / OA / composer,chat_view.rs,screen,,
+S04,Danh bạ: bạn bè / nhóm / yêu cầu / lời mời / OA,contacts_view.rs,screen,,
+S05,Công việc: bộ lọc / danh sách / tạo / chi tiết,contacts_view.rs,screen,,
+S06,Cloud workspace,contacts_view.rs,screen,,
+S07,Drawer: hồ sơ / nhóm / media / riêng tư,right_drawer.rs,screen,,
+S08,Menu tài khoản / công cụ / settings / theme,nav_rail.rs,screen,,
+S09,Settings: General / Notifications / Appearance / Storage / Shortcuts / Privacy / QuickMessages / Account,modals.rs,screen,,
+S10,App lock / popout chat / toast / connection / sync banners,app.rs,screen,,
+M01,ProfileAndLogout,modals.rs,modal,draw_profile_modal,1189
+M02,AddFriend,modals.rs,modal,draw_add_friend_modal,1407
+M03,CreateGroup,modals.rs,modal,draw_create_group_modal,1684
+M04,AddGroupMembers,modals.rs,modal,draw_add_group_members_modal,1870
+M05,RenameGroup,modals.rs,modal,draw_rename_group_modal,2121
+M06,ForwardMessage,modals.rs,modal,draw_forward_modal,2250
+M07,ForwardMessages,modals.rs,modal,draw_forward_modal,2250
+M08,ImageLightbox,modals.rs,modal,draw_image_lightbox_modal,2840
+M09,Settings,modals.rs,modal,draw_settings_modal,4023
+M10,UserProfile,modals.rs,modal,draw_user_profile_modal,7682
+M11,EditSelfProfile,modals.rs,modal,draw_edit_self_profile_modal,9581
+M12,CreatePoll,modals.rs,modal,draw_create_poll_modal,8631
+M13,LabelManager,modals.rs,modal,draw_label_manager_modal,9925
+M14,GroupManagement,modals.rs,modal,draw_group_management_modal,10366
+M15,JoinGroupByLink,modals.rs,modal,draw_join_group_by_link_modal,11853
+M16,CreateBoardItem,modals.rs,modal,draw_create_board_item_modal,12029
+M17,EditTodo,modals.rs,modal,draw_edit_todo_modal,12465
+M18,CreateTodoFromMessage,modals.rs,modal,draw_create_todo_from_msg_modal,12625
+M19,MediaGallery,modals.rs,modal,draw_media_gallery_modal,12828
+M20,HiddenPinSetup,modals.rs,modal,draw_hidden_pin_setup_modal,13513
+M21,HiddenUnlockPrompt,modals.rs,modal,draw_hidden_unlock_modal,13696
+M22,AliasEdit,modals.rs,modal,draw_alias_edit_modal,13794
+M23,ReactionDetails,modals.rs,modal,draw_reaction_details_modal,13873
+M24,StarredMessages,modals.rs,modal,draw_starred_messages_modal,15103
+M25,ScreenshotCrop,modals.rs,modal,draw_screenshot_crop_modal,14302
+M26,VideoPlayer,modals.rs,modal,draw_video_player_modal,15657
+M27,DocumentPreview,modals.rs,modal,draw_document_preview_modal,16699
+M28,PollVoters,modals.rs,modal,draw_poll_voters_modal,17411
+M29,StickerStore,modals.rs,modal,draw_sticker_store_modal,17669
+M30,PendingImageEdit,modals.rs,modal,draw_pending_image_edit_modal,18250
+M31,AvatarHistory,modals.rs,modal,draw_avatar_history_modal,19062
+M32,ReportAbuse,modals.rs,modal,draw_report_abuse_modal,19231
+M33,TodoDetail,modals.rs,modal,draw_todo_detail_modal,19352
+M34,AutoReplyManager,modals.rs,modal,draw_auto_reply_manager_modal,19938
+M35,LinkedDevices,modals.rs,modal,draw_linked_devices_modal,20413
+M36,BackupExport,modals.rs,modal,draw_backup_export_modal,20579
+M37,QrScanner,modals.rs,modal,draw_qr_scanner_modal,20993
+M38,IncomingCall,modals.rs,modal,draw_incoming_call_modal,21288
+M39,Confirm,modals.rs,modal,draw_confirm_modal,8969
+M40,CatalogManager,modals.rs,modal,draw_catalog_manager_modal,21448
+M41,BroadcastComposer,modals.rs,modal,draw_broadcast_composer_modal,22325
+M42,ScheduledMessages,modals.rs,modal,draw_scheduled_messages_modal,22615
+M43,CalendarModal,modals.rs,modal,draw_calendar_modal,23173
+M44,WebcamCapture,modals.rs,modal,draw_webcam_capture_modal,24088
+M45,CustomStickerMaker,modals.rs,modal,draw_custom_sticker_maker_modal,24362
+M46,AccountSwitcher,modals.rs,modal,draw_account_switcher_modal,24632
+M47,ChangePassword,modals.rs,modal,draw_change_password_modal,24856
+M48,AppLockSetup,modals.rs,modal,draw_app_lock_setup_modal,25054
+M49,TextFileEditor,modals.rs,modal,draw_text_file_editor_modal,25313
+M50,BankTransfer,modals.rs,modal,draw_bank_transfer_modal,25548
+M51,MyDocuments,modals.rs,modal,draw_my_documents_modal,26043
+M52,MessageInfo,modals.rs,modal,draw_message_info_modal,26493
+M53,OcrResult,modals.rs,modal,draw_ocr_result_modal,27040
+M54,ExcelPastePrompt,modals.rs,modal,draw_excel_paste_prompt_modal,27186
+M55,DownloadManager,modals.rs,modal,draw_download_manager_modal,27363
+M56,MultiGroupMemberAction,modals.rs,modal,draw_multi_group_member_modal,26688
+M57,AppUpdateAvailable,modals.rs,modal,draw_app_update_modal,26951
+M58,ZCloudManager,modals.rs,modal,draw_zcloud_modal,27679

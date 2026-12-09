@@ -1,0 +1,8 @@
+Compilation: rustc --edition=2024 -C lto=thin -C opt-level=2 -C embed-bitcode=yes reports/ui-audit-2026-12-08/probe-todo-scope.rs -L dependency=vendor/zalo-rust/target/release/deps --extern egui=vendor/zalo-rust/target/release/deps/libegui-e195bc195dc20f5a.rlib -o /private/tmp/alochat-audit-todo-scope
+Execution: /private/tmp/alochat-audit-todo-scope
+Exit: 0
+read_id=id_1D99; write_id=id_C3F8; ids_equal=false; header_expanded=true; body_expanded=false
+
+Scope: headless probe of egui ID scoping, matching the relevant nesting. It does not start the app or test authentication/network state. Runtime screenshots 24 and 77 independently reproduce the missing form.
+
+The first non-LTO link failed because Apple LLVM 21 could not consume LLVM 23 release bitcode. Matching the release thin-LTO mode resolved this without changing the project or assertions.

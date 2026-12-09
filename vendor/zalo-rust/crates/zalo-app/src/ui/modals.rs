@@ -4481,7 +4481,8 @@ fn draw_settings_modal(
                                 ui.add_space(4.0);
                                 ui.label(
                                     RichText::new(format!(
-                                        "Phiên bản hiện tại: v{}",
+                                        "{} v{}",
+                                        tr(&lang, "Phiên bản hiện tại:"),
                                         crate::state::current_app_version()
                                     ))
                                     .size(theme::scaled_size(12.0))
@@ -4490,7 +4491,7 @@ fn draw_settings_modal(
                                 ui.add_space(6.0);
                                 ui.horizontal(|ui| {
                                     ui.label(
-                                        RichText::new("Repo GitHub:")
+                                        RichText::new(tr(&lang, "Repo GitHub:"))
                                             .size(theme::scaled_size(12.5))
                                             .color(pal.text_secondary),
                                     );
@@ -4512,9 +4513,9 @@ fn draw_settings_modal(
                                         .add_enabled(
                                             !busy,
                                             Button::new(if state.app_update.checking {
-                                                "Đang kiểm tra..."
+                                                tr(&lang, "Đang kiểm tra...")
                                             } else {
-                                                "Kiểm tra cập nhật"
+                                                tr(&lang, "Kiểm tra cập nhật")
                                             }),
                                         )
                                         .on_hover_cursor(CursorIcon::PointingHand)
@@ -4531,9 +4532,9 @@ fn draw_settings_modal(
                                             !busy,
                                             Button::new(
                                                 RichText::new(if state.app_update.downloading {
-                                                    "Đang tải bản mới..."
+                                                    tr(&lang, "Đang tải bản mới...")
                                                 } else {
-                                                    "Tải & Cài đặt bản mới"
+                                                    tr(&lang, "Tải & Cài đặt bản mới")
                                                 })
                                                 .size(theme::scaled_size(13.0))
                                                 .strong()
@@ -4591,7 +4592,7 @@ fn draw_settings_modal(
                                     if code != 0 {
                                         ui.label(format!("Không gửi được thông báo (mã {code}). Hãy kiểm tra quyền macOS."));
                                     }
-                                    ui.label("Thông báo tin mới hoạt động khi ZingAlo còn chạy.");
+                                    ui.label("Thông báo tin mới hoạt động khi AloChat còn chạy.");
                                     ui.add_space(12.0);
                                 }
                                 ui.label(theme::semibold(
@@ -5139,7 +5140,14 @@ fn draw_settings_modal(
                                 ui.add_space(6.0);
                                 ui.horizontal_wrapped(|ui| {
                                     for (hc_opt, label) in [
-                                        (None, tr(&lang, "Tự động theo Windows")),
+                                        (
+                                            None,
+                                            if cfg!(target_os = "macos") {
+                                                tr(&lang, "Tự động theo macOS")
+                                            } else {
+                                                tr(&lang, "Tự động theo Windows")
+                                            },
+                                        ),
                                         (Some(true), tr(&lang, "Bật")),
                                         (Some(false), tr(&lang, "Tắt")),
                                     ] {
@@ -6131,28 +6139,30 @@ fn draw_settings_modal(
                                 } else {
                                     tr(&lang, "Sẽ mở thiết lập khóa ứng dụng")
                                 };
+                                let mod_key = if cfg!(target_os = "macos") { "⌘" } else { "Ctrl + " };
+                                let alt_key = if cfg!(target_os = "macos") { "⌥" } else { "Alt + " };
                                 for (key_combo, desc, is_disabled) in [
-                                    ("Ctrl + K", tr(&lang, "Tìm kiếm nhanh hội thoại, bạn bè và tin nhắn"), false),
-                                    ("Ctrl + F", tr(&lang, "Tìm kiếm tin nhắn trong hội thoại hiện tại"), false),
-                                    ("F3 / Shift + F3", tr(&lang, "Chuyển tới kết quả tìm kiếm tiếp theo / trước đó"), false),
-                                    ("Ctrl + I", tr(&lang, "In nghiêng trong khung soạn / Ẩn hiện ngăn phải khi ngoài khung soạn"), false),
-                                    ("Ctrl + L", lock_desc, false),
-                                    ("Ctrl + Space", tr(&lang, "Soạn tệp văn bản"), false),
-                                    ("Ctrl + ,", tr(&lang, "Mở cài đặt ứng dụng"), false),
-                                    ("Ctrl + /", tr(&lang, "Mở danh sách phím tắt"), false),
-                                    ("Ctrl + = / - / 0", tr(&lang, "Phóng to, thu nhỏ hoặc đặt lại cỡ chữ"), false),
-                                    ("Ctrl + Shift + P", tr(&lang, "Ghim hoặc bỏ ghim hội thoại hiện tại"), false),
-                                    ("Ctrl + Shift + M", tr(&lang, "Tắt hoặc bật thông báo hội thoại hiện tại"), false),
-                                    ("Ctrl + Shift + N", tr(&lang, "Tạo nhóm mới"), false),
-                                    ("Ctrl + Shift + U", tr(&lang, "Chuyển nhanh tới hội thoại chưa đọc tiếp theo"), false),
-                                    (cur_shot_hotkey, shot_desc, !shot_hotkey_active),
-                                    (cur_toggle_hotkey.as_str(), toggle_desc, !toggle_hotkey_active),
-                                    ("Ctrl + 1 / 2 / 3 / 4", tr(&lang, "Chuyển nhanh Tin nhắn / Danh bạ / Giao việc / Cloud"), false),
-                                    ("Alt + ↑ / ↓", tr(&lang, "Di chuyển nhanh giữa các hội thoại"), false),
-                                    ("Ctrl + V", tr(&lang, "Dán nội dung hoặc ảnh từ bộ nhớ tạm"), false),
-                                    ("Enter / Shift + Enter", tr(&lang, "Gửi tin nhắn hoặc xuống dòng"), false),
-                                    ("← / → / + / - / R / F / Esc", tr(&lang, "Xem ảnh: chuyển mục, thu phóng, xoay, toàn màn hình và đóng"), false),
-                                    ("Enter / Ctrl + C / Esc", tr(&lang, "Cắt ảnh màn hình: chèn, sao chép hoặc hủy"), false),
+                                    (format!("{mod_key}K"), tr(&lang, "Tìm kiếm nhanh hội thoại, bạn bè và tin nhắn"), false),
+                                    (format!("{mod_key}F"), tr(&lang, "Tìm kiếm tin nhắn trong hội thoại hiện tại"), false),
+                                    ("F3 / Shift + F3".to_string(), tr(&lang, "Chuyển tới kết quả tìm kiếm tiếp theo / trước đó"), false),
+                                    (format!("{mod_key}I"), tr(&lang, "In nghiêng trong khung soạn / Ẩn hiện ngăn phải khi ngoài khung soạn"), false),
+                                    (format!("{mod_key}L"), lock_desc, false),
+                                    (format!("{mod_key}Space"), tr(&lang, "Soạn tệp văn bản"), false),
+                                    (format!("{mod_key},"), tr(&lang, "Mở cài đặt ứng dụng"), false),
+                                    (format!("{mod_key}/"), tr(&lang, "Mở danh sách phím tắt"), false),
+                                    (format!("{mod_key}= / - / 0"), tr(&lang, "Phóng to, thu nhỏ hoặc đặt lại cỡ chữ"), false),
+                                    (format!("{mod_key}Shift + P"), tr(&lang, "Ghim hoặc bỏ ghim hội thoại hiện tại"), false),
+                                    (format!("{mod_key}Shift + M"), tr(&lang, "Tắt hoặc bật thông báo hội thoại hiện tại"), false),
+                                    (format!("{mod_key}Shift + N"), tr(&lang, "Tạo nhóm mới"), false),
+                                    (format!("{mod_key}Shift + U"), tr(&lang, "Chuyển nhanh tới hội thoại chưa đọc tiếp theo"), false),
+                                    (cur_shot_hotkey.to_string(), shot_desc, !shot_hotkey_active),
+                                    (cur_toggle_hotkey.clone(), toggle_desc, !toggle_hotkey_active),
+                                    (format!("{mod_key}1 / 2 / 3 / 4"), tr(&lang, "Chuyển nhanh Tin nhắn / Danh bạ / Giao việc / Cloud"), false),
+                                    (format!("{alt_key}↑ / ↓"), tr(&lang, "Di chuyển nhanh giữa các hội thoại"), false),
+                                    (format!("{mod_key}V"), tr(&lang, "Dán nội dung hoặc ảnh từ bộ nhớ tạm"), false),
+                                    ("Enter / Shift + Enter".to_string(), tr(&lang, "Gửi tin nhắn hoặc xuống dòng"), false),
+                                    ("← / → / + / - / R / F / Esc".to_string(), tr(&lang, "Xem ảnh: chuyển mục, thu phóng, xoay, toàn màn hình và đóng"), false),
+                                    (format!("Enter / {mod_key}C / Esc"), tr(&lang, "Cắt ảnh màn hình: chèn, sao chép hoặc hủy"), false),
                                 ] {
                                     ui.horizontal(|ui| {
                                         Frame::new()
@@ -6163,7 +6173,7 @@ fn draw_settings_modal(
                                             .show(ui, |ui| {
                                                 ui.set_min_width(148.0);
                                                 ui.label(theme::semibold(
-                                                    key_combo,
+                                                    &key_combo,
                                                     12.0,
                                                     if is_disabled {
                                                         pal.text_muted
@@ -7612,10 +7622,11 @@ fn draw_settings_quick_messages_tab(
                                         13.0,
                                         pal.accent_blue,
                                     ));
-                                    if !qm.message.trim().is_empty() {
+                                    let display_msg = format_quick_message_preview(&qm.message);
+                                    if !display_msg.trim().is_empty() {
                                         ui.add(
                                             Label::new(
-                                                RichText::new(&qm.message)
+                                                RichText::new(&display_msg)
                                                     .size(theme::scaled_size(12.5))
                                                     .color(pal.text_secondary),
                                             )
@@ -7664,7 +7675,7 @@ fn draw_settings_quick_messages_tab(
                                         crate::state::QuickMessageEditorState {
                                             editing_id: Some(qm.id),
                                             keyword: qm.keyword.clone(),
-                                            message: qm.message.clone(),
+                                            message: format_quick_message_preview(&qm.message),
                                             msg_type: qm.msg_type,
                                             media_json: qm.media_json.clone(),
                                             extra_photos: parsed_photos,
@@ -21630,13 +21641,13 @@ fn draw_catalog_manager_modal(
                 ));
                 ui.add_space(4.0);
                 let catalogs = state.catalog_mgr.catalogs.clone();
-                if catalogs.is_empty() {
+                if catalogs.is_empty() && state.catalog_mgr.error.is_none() {
                     ui.label(
                         RichText::new(tr(&lang, "Chưa có danh mục nào."))
                             .size(theme::scaled_size(12.5))
                             .color(pal.text_muted),
                     );
-                } else {
+                } else if !catalogs.is_empty() {
                     for cat in catalogs {
                         let is_selected = state.catalog_mgr.selected_catalog_id.as_deref()
                             == Some(cat.catalog_id.as_str());
@@ -27615,20 +27626,55 @@ fn zcloud_extract_json_title(raw_json: &str) -> Option<String> {
     None
 }
 
+fn format_quick_message_preview(raw: &str) -> String {
+    let trimmed = raw.trim();
+    if trimmed.starts_with('{')
+        && let Ok(val) = serde_json::from_str::<serde_json::Value>(trimmed)
+    {
+        for key in ["title", "text", "msg", "message", "description"] {
+            if let Some(s) = val.get(key).and_then(|v| v.as_str()) {
+                let clean = s.trim();
+                if !clean.is_empty() {
+                    return clean.to_string();
+                }
+            }
+        }
+    }
+    raw.to_string()
+}
+
 fn zcloud_item_display_name(item: &DbZCloudItem) -> (String, String) {
     if let Some(name) = zcloud_extract_json_title(&item.media_info_json)
         .or_else(|| zcloud_extract_json_title(&item.msg_info_json))
     {
         return (name.clone(), name);
     }
-    let ext = match item.msg_type.as_str() {
-        t if t.contains("photo") || t.contains("image") => "jpg",
-        t if t.contains("video") => "mp4",
-        t if t.contains("voice") => "aac",
-        _ => "bin",
+    let (kind_label, prefix, ext) = match item.msg_type.as_str() {
+        t if t.contains("photo") || t.contains("image") => ("Ảnh", "photo", "jpg"),
+        t if t.contains("gif") => ("GIF", "gif", "gif"),
+        t if t.contains("video") => ("Video", "video", "mp4"),
+        t if t.contains("voice") => ("Tin nhắn thoại", "voice", "aac"),
+        _ => ("Tệp", "file", "bin"),
     };
-    let suggested = format!("{}.{ext}", item.noise_id);
-    (item.noise_id.clone(), suggested)
+    let date_label = chrono::DateTime::from_timestamp_millis(item.ts)
+        .map(|dt| dt.with_timezone(&chrono::Local).format("%d/%m/%Y").to_string())
+        .unwrap_or_default();
+    let short_id: String = item
+        .noise_id
+        .chars()
+        .rev()
+        .take(4)
+        .collect::<String>()
+        .chars()
+        .rev()
+        .collect();
+    let display = if date_label.is_empty() {
+        format!("{kind_label} #{short_id}")
+    } else {
+        format!("{kind_label} · {date_label} #{short_id}")
+    };
+    let suggested = format!("{prefix}_{}.{ext}", if short_id.is_empty() { "item" } else { &short_id });
+    (display, suggested)
 }
 
 fn zcloud_item_matches_filter(item: &DbZCloudItem, filter: ZCloudMediaFilter) -> bool {
@@ -28188,7 +28234,16 @@ fn draw_zcloud_media_tab(
                             ui.set_width(ui.available_width());
                             ui.horizontal(|ui| {
                                 let mut checked = selected_ids.contains(&item.noise_id);
-                                if ui.checkbox(&mut checked, "").changed() {
+                                let cb_resp = ui.checkbox(&mut checked, "");
+                                let cb_label = format!("{} {}", tr(&lang, "Chọn"), display_name);
+                                cb_resp.widget_info(|| {
+                                    egui::WidgetInfo::labeled(
+                                        egui::Role::CheckBox,
+                                        true,
+                                        cb_label.clone(),
+                                    )
+                                });
+                                if cb_resp.changed() {
                                     if checked {
                                         selected_ids.insert(item.noise_id.clone());
                                     } else {
@@ -28196,11 +28251,18 @@ fn draw_zcloud_media_tab(
                                     }
                                 }
                                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                                    if ui
+                                    let dl_resp = ui
                                         .button(tr(&lang, "Tải xuống"))
-                                        .on_hover_cursor(CursorIcon::PointingHand)
-                                        .clicked()
-                                    {
+                                        .on_hover_cursor(CursorIcon::PointingHand);
+                                    let dl_label = format!("{} {}", tr(&lang, "Tải xuống"), display_name);
+                                    dl_resp.widget_info(|| {
+                                        egui::WidgetInfo::labeled(
+                                            egui::Role::Button,
+                                            true,
+                                            dl_label.clone(),
+                                        )
+                                    });
+                                    if dl_resp.clicked() {
                                         runtime.send(UiCommand::DownloadZCloudItem {
                                             noise_id: item.noise_id.clone(),
                                             suggested_name: suggested_name.clone(),
@@ -28708,5 +28770,42 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn quick_message_preview_extracts_json_text_and_falls_back_to_plain() {
+        let json_msg = r#"{"title":"Chào buổi sáng","text":"Chúc bạn ngày mới vui vẻ"}"#;
+        assert_eq!(format_quick_message_preview(json_msg), "Chào buổi sáng");
+
+        let json_text_only = r#"{"msg":"Tôi đang bận, sẽ gọi lại sau"}"#;
+        assert_eq!(
+            format_quick_message_preview(json_text_only),
+            "Tôi đang bận, sẽ gọi lại sau"
+        );
+
+        assert_eq!(
+            format_quick_message_preview("  Tin nhắn thường  "),
+            "  Tin nhắn thường  "
+        );
+    }
+
+    #[test]
+    fn zcloud_item_display_name_builds_readable_fallback_without_raw_id() {
+        let mut item = zalo_store::DbZCloudItem {
+            noise_id: "0123456789abcdef9999".to_string(),
+            msg_type: "chat.photo".to_string(),
+            ts: 1_765_152_000_000,
+            media_info_json: "{}".to_string(),
+            ..Default::default()
+        };
+        let (title, suggested) = zcloud_item_display_name(&item);
+        assert!(!title.contains("0123456789abcdef"));
+        assert!(title.contains("Ảnh") && title.contains("#9999"));
+        assert_eq!(suggested, "photo_9999.jpg");
+
+        item.media_info_json = r#"{"fileName":"Bao_cao_Q4.pdf"}"#.to_string();
+        let (named, suggested_named) = zcloud_item_display_name(&item);
+        assert_eq!(named, "Bao_cao_Q4.pdf");
+        assert_eq!(suggested_named, "Bao_cao_Q4.pdf");
     }
 }

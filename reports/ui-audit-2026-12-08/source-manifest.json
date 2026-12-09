@@ -1,0 +1,176 @@
+[
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/app.rs",
+    "sha256": "ff73da8a95cb632b7d6b4335e5265e36927d89c9282dab1a3553f111221c4bcf",
+    "mtime": "2026-12-08T10:44:58.359127",
+    "size": 342943
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/audio.rs",
+    "sha256": "bb100074f55ff00b545860e67c2275342611c54d107222f50c3c7b430dc87b1b",
+    "mtime": "2026-12-03T15:01:53.106434",
+    "size": 92194
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/e2ee_service.rs",
+    "sha256": "070fed6745b2d83d5d90c84d8ec4e6b8c6e62d75d189381bfa9c9ce46ea9ba89",
+    "mtime": "2026-12-07T08:40:56.448442",
+    "size": 444921
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/i18n.rs",
+    "sha256": "9185b4f23edba031b379a10088ba1b3df42b1a51e82ea51465f9275f49743db1",
+    "mtime": "2026-12-07T08:03:53.992875",
+    "size": 121708
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/lib.rs",
+    "sha256": "f3cd47f9adcb7e63a0f30219d0315a9c9ad5fe5e69b9b404309e9bf3f6fa374b",
+    "mtime": "2026-12-07T09:32:27.202583",
+    "size": 227
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/main.rs",
+    "sha256": "b70bdb0f13c7c6227f9d8d45e4a5025decb6071a14f7c0611a4e40517cfca799",
+    "mtime": "2026-12-08T14:47:52.507782",
+    "size": 6989
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/message_sync.rs",
+    "sha256": "9d685244d4af1a42843292db8af1d0a4e9705e575006de767422cc3d41e8276d",
+    "mtime": "2026-12-07T14:22:44.174768",
+    "size": 65753
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/notifications.rs",
+    "sha256": "8615b03214110475edda89742c37652e2aa005e4f7de02b5327e60e333e402ba",
+    "mtime": "2026-12-07T09:58:02.842181",
+    "size": 6734
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/platform/macos_media.rs",
+    "sha256": "ab5bd9712a636aff9c020e14de00b72cb0099ab410e3ac11004ca9d433847861",
+    "mtime": "2026-12-07T11:22:06.356514",
+    "size": 12070
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/platform/macos_notifications.rs",
+    "sha256": "78b8c51231fa622d29706ff58cf0c018911eb90c990b686f354963f8d61cd840",
+    "mtime": "2026-12-07T09:58:02.794834",
+    "size": 5623
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/platform/media_win.rs",
+    "sha256": "df864c2499ceaddca249125a34cdeb4c8efd57ff7afd37da1c8a8a713c8a1eca",
+    "mtime": "2026-12-03T15:01:53.108483",
+    "size": 210038
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/platform/mod.rs",
+    "sha256": "4712a53dd77a6d2bf3ad924fa217dd01b37c45c06a92da8c2fb1aee9041cafd3",
+    "mtime": "2026-12-08T14:42:40.555161",
+    "size": 146046
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/platform/windows.rs",
+    "sha256": "e3f47376a204b0f9a74b790f1bbee36c96d1a9977c22bb8e496498e629739571",
+    "mtime": "2026-12-03T15:01:53.109643",
+    "size": 198022
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/runtime.rs",
+    "sha256": "234b38f5da29b821c7063ac56d6f25360ed2f486134236ea306191e54a7e7499",
+    "mtime": "2026-12-08T14:42:59.257230",
+    "size": 2046898
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/state.rs",
+    "sha256": "272cb087ef42cf491d557957e6936186b65b6f05d9a3a22e627373b4f2e20467",
+    "mtime": "2026-12-08T10:44:58.363762",
+    "size": 363513
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/theme.rs",
+    "sha256": "c01c2d68090b1e0728d9c28fb4b9f4dfea2eac6a6011ce8ac572062476a8b5be",
+    "mtime": "2026-12-08T14:43:27.163959",
+    "size": 54738
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/ui/avatar.rs",
+    "sha256": "a09378ea3c4670e5a9f03241272c68d675282a069a2398d526644121555c5e66",
+    "mtime": "2026-12-03T15:01:53.113230",
+    "size": 17273
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/ui/chat_view.rs",
+    "sha256": "5a2be5c225e62867e17dc39b383afcb4fa1963a542d86986cff35723ed9b2f61",
+    "mtime": "2026-12-08T14:52:06.686393",
+    "size": 1093687
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/ui/contacts_view.rs",
+    "sha256": "4a572892b881390d60113bd9aca4421f467eefc5d341bdbd248c60a07ede8abc",
+    "mtime": "2026-12-03T15:01:53.115529",
+    "size": 304458
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/ui/conversation_list.rs",
+    "sha256": "515fd71a235e67e535639a63a22194c8117e5e1078c91fa92f45eb23f74e93d1",
+    "mtime": "2026-12-08T14:43:27.263400",
+    "size": 274361
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/ui/emoticons.rs",
+    "sha256": "696c1c7af019d7a0385ef1c2b76e3be1dfc4d52eb65784a31b3cd581e6a774df",
+    "mtime": "2026-12-03T15:01:53.115959",
+    "size": 47342
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/ui/icons.rs",
+    "sha256": "441d97d9bca404847e15255287856899a6d83430dadf90a12c0cbe0c32fa184e",
+    "mtime": "2026-12-07T11:21:51.438669",
+    "size": 65785
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/ui/login_view.rs",
+    "sha256": "1a0369ecf356fd04f5fda06812351938ba0e84d052d0ef2cb868f74022c5e068",
+    "mtime": "2026-12-07T16:01:38.036228",
+    "size": 117175
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/ui/mod.rs",
+    "sha256": "39a398a8a046f8792a1061572a229118cdc6b804d71db7c3a35b5295a1d91246",
+    "mtime": "2026-12-03T15:01:53.117347",
+    "size": 195
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/ui/modals.rs",
+    "sha256": "053c5cbe6feffb3545f48e9296a1bf24c3175fc2916a04efc638324bc2e8226b",
+    "mtime": "2026-12-08T14:48:13.950170",
+    "size": 1327019
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/ui/nav_rail.rs",
+    "sha256": "a93fcf00a869e9fbf66a373a2e307d8cbbd429e568d50fad08c75f5161e555db",
+    "mtime": "2026-12-07T16:01:38.146781",
+    "size": 34180
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/ui/right_drawer.rs",
+    "sha256": "e331fe47506191a11311a2d8b4c8dc906bdd08cf7662ead61b2110a493167f07",
+    "mtime": "2026-12-07T13:48:25.245113",
+    "size": 329497
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/voip_bridge.rs",
+    "sha256": "750ca51fb4d3ce0cacd92636824fb6d3c6596010ba8caa318bdcf838b3d673c5",
+    "mtime": "2026-12-07T11:22:06.489882",
+    "size": 99702
+  },
+  {
+    "path": "vendor/zalo-rust/crates/zalo-app/src/zcloud_service.rs",
+    "sha256": "4efcc2b0d72862a315aa32ba39a64a66145cc13c5e915d126e6b6a91a823c5f5",
+    "mtime": "2026-12-03T15:01:53.119592",
+    "size": 197862
+  }
+]

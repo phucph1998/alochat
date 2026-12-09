@@ -1,0 +1,782 @@
+[
+  {
+    "name": "01-settings-general-vi-light.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/01-settings-general-vi-light.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "a99e057a4329a890e0a5dd899b9b9fa7ec05361de49ff090073e257ef9fdadee",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/01-settings-general-vi-light.ax.txt"
+  },
+  {
+    "name": "02-settings-notifications.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/02-settings-notifications.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "51bc374ba5511bcaf110077a7d3cbaae442d57c084b48cee10dd79828b1fd95d",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/02-settings-notifications.ax.txt"
+  },
+  {
+    "name": "03-settings-appearance-light.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/03-settings-appearance-light.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "e326471fcf4e075739bd6b5eaeb71d0e58daf668623bf42a62f1ee428e503b24",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/03-settings-appearance-light.ax.txt"
+  },
+  {
+    "name": "04-settings-appearance-dark.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/04-settings-appearance-dark.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "d1e464e65d372aa56887c5d042bd768fcfc917c52fa652e4ffddc4a2c6ab6f7f",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/04-settings-appearance-dark.ax.txt"
+  },
+  {
+    "name": "05-settings-glass-light.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/05-settings-glass-light.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "eafba4fe83de3a6f126b6842004c8602dd42b968f1f84d5a38ace177db22a551",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/05-settings-glass-light.ax.txt"
+  },
+  {
+    "name": "06-settings-glass-dark.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/06-settings-glass-dark.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "66f643fd6ea45cfc54e14e7755e0fae370e975732fff43997f1a42cb226b53d6",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/06-settings-glass-dark.ax.txt"
+  },
+  {
+    "name": "07-settings-font-largest.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/07-settings-font-largest.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "80e0b0f2482b6cdfd4ed5fc7dc3ff858222404ebfe074cf7d1537e7925201c86",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/07-settings-font-largest.ax.txt"
+  },
+  {
+    "name": "08-settings-general-en.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/08-settings-general-en.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "3d1feac3554b4ae7791c6beeb65f3de26e39980faec6c475bdfad66db515c10d",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/08-settings-general-en.ax.txt"
+  },
+  {
+    "name": "09-settings-appearance-en.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/09-settings-appearance-en.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "374bb514ce2bc14c8e1855ef2e8e944eb9ad3408c50ff456fea5e6c7f653e55b",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/09-settings-appearance-en.ax.txt"
+  },
+  {
+    "name": "10-settings-storage-en.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/10-settings-storage-en.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "2eb2b03ecd406a25c771942e47f7b8b49e9af64bbd0797fabf1d534785c73c9d",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/10-settings-storage-en.ax.txt"
+  },
+  {
+    "name": "11-settings-shortcuts-en.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/11-settings-shortcuts-en.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "6d1aa532acd255f40f884e80403e9035e1efb8f62746481093bae0d7521f14bd",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/11-settings-shortcuts-en.ax.txt"
+  },
+  {
+    "name": "12-settings-privacy-en.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/12-settings-privacy-en.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "f07fb5948fce9fa7fd3c6219ef2521bc1a387a2b998c8cd548c4778065020e82",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/12-settings-privacy-en.ax.txt"
+  },
+  {
+    "name": "13-settings-quickmessages-en.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/13-settings-quickmessages-en.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "3229f08cdd3d6125632b890643557d69b85db1cc0c93483240b2a5879a1ade02",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/13-settings-quickmessages-en.ax.txt"
+  },
+  {
+    "name": "14-settings-account-en.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/14-settings-account-en.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "cce0fef9270c51b0c27bb2cd464dff1a8340e5caa47a031f0dad8076c8359b51",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/14-settings-account-en.ax.txt"
+  },
+  {
+    "name": "15-contacts-friends.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/15-contacts-friends.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "6f3b11918aba09a4136885bbbfcb513a03d00b555151cb8f96d31206d8c1d57a",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/15-contacts-friends.ax.txt"
+  },
+  {
+    "name": "16-contacts-resize-attempt.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/16-contacts-resize-attempt.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "f5cb0b9ddeb514bcef4b42b95dd14cac28c95233d1bb05de9d83a52989c2ac7d",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/16-contacts-resize-attempt.ax.txt"
+  },
+  {
+    "name": "17-contacts-window-resize.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/17-contacts-window-resize.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "df3df7ccd76eb3ef40df39e879f7e57c155a4133fb8f1b2793d6ba5d90509117",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/17-contacts-window-resize.ax.txt"
+  },
+  {
+    "name": "18-contacts-window-mode.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/18-contacts-window-mode.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "6ef356134096155744b63cd4b6afeb55afad388b7a929fcdc2af43d8c1fd6902",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/18-contacts-window-mode.ax.txt"
+  },
+  {
+    "name": "19-contacts-groups.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/19-contacts-groups.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "5d9bf5e6c7a0db91cf6c34373bc7bdd417055700f11be8cf3496d427a4d76df5",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/19-contacts-groups.ax.txt"
+  },
+  {
+    "name": "20-contacts-friend-requests.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/20-contacts-friend-requests.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "ffc3956c9a0002d31232f0333819465135dd656f4671d8d769f9399318d543a4",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/20-contacts-friend-requests.ax.txt"
+  },
+  {
+    "name": "21-contacts-group-invites.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/21-contacts-group-invites.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "3650de0edd09046cee345fe31f5f52aa13cda4e8998efa3568f39551250f16ff",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/21-contacts-group-invites.ax.txt"
+  },
+  {
+    "name": "22-contacts-official-accounts.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/22-contacts-official-accounts.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "d0aa4bb85175df47721a22fb64df641d7554814e17aeade2829d387982bf9098",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/22-contacts-official-accounts.ax.txt"
+  },
+  {
+    "name": "23-tasks-overview.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/23-tasks-overview.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "d854944bcc67d4075cb8f601355c95856379c866d6d1d2e6a58868495cf046cf",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/23-tasks-overview.ax.txt"
+  },
+  {
+    "name": "24-task-create.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/24-task-create.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "c186be0f6f3cdfc9fb8b5a2071d2f6f17aca7094b93b539b8c212ca1d622ff59",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/24-task-create.ax.txt"
+  },
+  {
+    "name": "25-calendar.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/25-calendar.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "ee22a613f10d03ca3c782688a9f9f2dda5872fa4de38566a744f2f326c835cff",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/25-calendar.ax.txt"
+  },
+  {
+    "name": "26-calendar-agenda.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/26-calendar-agenda.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "951f278a11b716aecdb5fbedd8d1be8bc51d4c191ae34a5c45e0de69c56bd270",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/26-calendar-agenda.ax.txt"
+  },
+  {
+    "name": "27-cloud-workspace.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/27-cloud-workspace.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "e8b52016b01c1a5f1608eeff04395a6bcd23dced539a90d42e8a114009bd71bd",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/27-cloud-workspace.ax.txt"
+  },
+  {
+    "name": "28-cloud-empty-files.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/28-cloud-empty-files.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "037c44a9ab288d303cf4eefe179a3186b490a69eb1c937f1f8c7576864794b8e",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/28-cloud-empty-files.ax.txt"
+  },
+  {
+    "name": "29-cloud-popout-chat.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/29-cloud-popout-chat.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "24909c74f3b688ee9ab7c92cf3b65f27930d485ec55d729b31afaa384343157c",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/29-cloud-popout-chat.ax.txt"
+  },
+  {
+    "name": "30-cloud-drawer.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/30-cloud-drawer.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "cda13cdfacf268f4a4c1384150cb5a6756a3da67f4ba75888dfab0287f4baa08",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/30-cloud-drawer.ax.txt"
+  },
+  {
+    "name": "31-cloud-drawer-open.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/31-cloud-drawer-open.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "8825d8c8febf13be1e996ff15fc2bd08ee3dd554323841d7c5132d347a862d1a",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/31-cloud-drawer-open.ax.txt"
+  },
+  {
+    "name": "33-cloud-gallery-images.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/33-cloud-gallery-images.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "f714c1cb5099a14faffc5487d08f3f6f435dffcdd61e4afa48320c5d238319ed",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/33-cloud-gallery-images.ax.txt"
+  },
+  {
+    "name": "34-cloud-gallery-files.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/34-cloud-gallery-files.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "9e4ffc538961d4c635f79a3755080b21bd39f6257004025c9fae8c6c5ed27fb0",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/34-cloud-gallery-files.ax.txt"
+  },
+  {
+    "name": "35-cloud-document-open.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/35-cloud-document-open.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "282489f9919cba97d1ee00bf687319b7070b78dba0dad2980c95badb2d9a3ef7",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/35-cloud-document-open.ax.txt"
+  },
+  {
+    "name": "36-cloud-gallery-voice-empty.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/36-cloud-gallery-voice-empty.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "fdd83dc6b69395aee43265e62d875e82608bb600a369582d9f2a73eefef3ec56",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/36-cloud-gallery-voice-empty.ax.txt"
+  },
+  {
+    "name": "37-starred-messages.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/37-starred-messages.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "0488aeca6dd0f6055aea29d1326a66b5fbb367ebe0e13e33b28489ac0ec1d634",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/37-starred-messages.ax.txt"
+  },
+  {
+    "name": "38-add-friend-form.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/38-add-friend-form.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "f0107530be075111562b2a36b7b5fe465bd4c79941f34ccdebe319646a782492",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/38-add-friend-form.ax.txt"
+  },
+  {
+    "name": "39-add-friend-invalid-input.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/39-add-friend-invalid-input.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "937159d02cfffb96bc22a6b7bd5ef02c3468efea5b9e848f70dda6a3259ab7a9",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/39-add-friend-invalid-input.ax.txt"
+  },
+  {
+    "name": "40-create-group-form.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/40-create-group-form.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "e0b9b245c00ad04ae827bd3de91e2fc154b0ade359f4222fe10a085c43e64977",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/40-create-group-form.ax.txt"
+  },
+  {
+    "name": "41-tools-menu.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/41-tools-menu.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "3c7fe6ce2455471156a943f2757677103069fc898c1d5cda9563831bb1f1f0fb",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/41-tools-menu.ax.txt"
+  },
+  {
+    "name": "42-my-documents.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/42-my-documents.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "d2da3a93995e6106b95140612b564f31ab8846f9b5c0df78b6546f459723b84d",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/42-my-documents.ax.txt"
+  },
+  {
+    "name": "43-download-manager.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/43-download-manager.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "f61de6884698e7e255a513593a80bee968d6540af0823468e78924354f46286f",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/43-download-manager.ax.txt"
+  },
+  {
+    "name": "44-zcloud-overview.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/44-zcloud-overview.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "1cf86e0d61f3b683cec5251d7302f86771a2a9b3fcf4de51cb141052b62df435",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/44-zcloud-overview.ax.txt"
+  },
+  {
+    "name": "45-zcloud-media.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/45-zcloud-media.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "ba02596397473a4089137ac93b9543aebee4c3efecb94e52384d587d4914facb",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/45-zcloud-media.ax.txt"
+  },
+  {
+    "name": "46-zcloud-family.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/46-zcloud-family.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "2ad741a9dfc9297b40cedae3cb79c02987bba7b268d43959dcce55060c9c14dd",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/46-zcloud-family.ax.txt"
+  },
+  {
+    "name": "47-zcloud-backup.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/47-zcloud-backup.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "1055c7b94d139b335c764998cfd88358afaa3104686d5a4bb08888af1f706c64",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/47-zcloud-backup.ax.txt"
+  },
+  {
+    "name": "48-cloud-resize-global.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/48-cloud-resize-global.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "e3cf6547bcdecb1db928d22abe6c6fb3c25920d017c7656ab2d592381377b84f",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/48-cloud-resize-global.ax.txt"
+  },
+  {
+    "name": "49-catalog.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/49-catalog.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "978ae457daa86c289b86026c4d42fe2c35843f44bd41794557f00e40eb21bbcb",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/49-catalog.ax.txt"
+  },
+  {
+    "name": "50-broadcast-composer.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/50-broadcast-composer.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "b74ecfe4ae1cf11eca6cffc6f7be845dca1dda5ad3dbf690f24b0b6c86242ddf",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/50-broadcast-composer.ax.txt"
+  },
+  {
+    "name": "51-bank-cards.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/51-bank-cards.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "772bc26dae1c057962d14ee7c50ef4c7fa5969ddbd6a9939882ddd405bd41fdb",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/51-bank-cards.ax.txt"
+  },
+  {
+    "name": "52-app-lock-setup.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/52-app-lock-setup.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "d4de3c9e56e903c4cb126cdf7af583566839cd62b1f134e47a91e2f16f6adcf8",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/52-app-lock-setup.ax.txt"
+  },
+  {
+    "name": "53-account-switcher.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/53-account-switcher.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "933acec8a65d1a55d93b54c321d32d5912ac78b3a2652a74597d6b24ff92d903",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/53-account-switcher.ax.txt"
+  },
+  {
+    "name": "54-window-titlebar-zoom.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/54-window-titlebar-zoom.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "209e04c4bd86310e43ba4c6796c63aa277b7f7598fe5cb38813501a638df78f3",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/54-window-titlebar-zoom.ax.txt"
+  },
+  {
+    "name": "55-keyboard-ctrl-k.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/55-keyboard-ctrl-k.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "11f5d7ddecb9abdcdfcfd2fd02a03103b2a1474f2b62f04adc408560a20520d3",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/55-keyboard-ctrl-k.ax.txt"
+  },
+  {
+    "name": "56-keyboard-command-k.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/56-keyboard-command-k.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "6bd021911a718a44bda0004e848bfecde228414699c30372d2b0104c6d08abec",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/56-keyboard-command-k.ax.txt"
+  },
+  {
+    "name": "57-search-no-results-vietnamese.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/57-search-no-results-vietnamese.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "3f455fda96f67dfc56e9a14f6c86f85a6edc2fcbdafad00629dff7e612c340e5",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/57-search-no-results-vietnamese.ax.txt"
+  },
+  {
+    "name": "58-cloud-in-chat-search.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/58-cloud-in-chat-search.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "3f591924046156325c0a9e3297c82dfef9ade48bc804f8c5e8e82bf558b514ed",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/58-cloud-in-chat-search.ax.txt"
+  },
+  {
+    "name": "59-cloud-popout-window.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/59-cloud-popout-window.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "41bffa28985440c893686d42178a7b53c0aaaf6f2e0e18366f68d46a0fe6ead2",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/59-cloud-popout-window.ax.txt"
+  },
+  {
+    "name": "60-window-native-zoom.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/60-window-native-zoom.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "65bdf3ce32104af046d4c530e9027794de85ff2b3733fc064d656cc0c97af6bf",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/60-window-native-zoom.ax.txt"
+  },
+  {
+    "name": "61-popout-restored.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/61-popout-restored.png",
+    "pixels": [
+      1040,
+      1424
+    ],
+    "sha256": "a8386fa089f3d59075916764cc9670317fbb131b68e62f7462439411f01362c6",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/61-popout-restored.ax.txt"
+  },
+  {
+    "name": "62-create-reminder.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/62-create-reminder.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "aab196e58d1a85461ce47f2d24aa5d041dd348d81056496cda7c700e8c22f0c4",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/62-create-reminder.ax.txt"
+  },
+  {
+    "name": "63-scheduled-messages.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/63-scheduled-messages.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "aab196e58d1a85461ce47f2d24aa5d041dd348d81056496cda7c700e8c22f0c4",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/63-scheduled-messages.ax.txt"
+  },
+  {
+    "name": "64-text-editor.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/64-text-editor.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "80bada978bf2aeeeb48638bd4164dcb75ec66635e081ee70a264be359eb74ee5",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/64-text-editor.ax.txt"
+  },
+  {
+    "name": "65-recent-files.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/65-recent-files.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "f15a23ec8a60967c8d621bb1d52d3b0a8a825de66ca362bd3f704f88b6b70629",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/65-recent-files.ax.txt"
+  },
+  {
+    "name": "66-sticker-picker.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/66-sticker-picker.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "dad3bb366ea1ded7df144d65eb0df3175624ac8c1c5a84dea186bc7d8938bb5f",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/66-sticker-picker.ax.txt"
+  },
+  {
+    "name": "67-emoji-picker.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/67-emoji-picker.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "b0c692b69bcfc9625aa24951496330b402e203700b0d7a18e88524c3cbbb004b",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/67-emoji-picker.ax.txt"
+  },
+  {
+    "name": "68-gif-picker.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/68-gif-picker.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "2e04d2f646030b870152db40679d5c5a8b6b00f4bf2b18d44353f7542d4f761d",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/68-gif-picker.ax.txt"
+  },
+  {
+    "name": "69-formatting-toolbar.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/69-formatting-toolbar.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "959c1bfc632197bed79f7808043dc477f5768a66d7031452c4af41da5ce83e53",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/69-formatting-toolbar.ax.txt"
+  },
+  {
+    "name": "70-linked-devices.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/70-linked-devices.png",
+    "pixels": [
+      1382,
+      868
+    ],
+    "sha256": "406a9db9788ccf16d3b8639492b3841b2a8b9091b545bf9b37acb73b189d50d8",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/70-linked-devices.ax.txt"
+  },
+  {
+    "name": "71-edit-self-profile.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/71-edit-self-profile.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "de080357297e42eade9bacad633491478eb248b2b470bd53dfd967e62f41a515",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/71-edit-self-profile.ax.txt"
+  },
+  {
+    "name": "72-avatar-history.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/72-avatar-history.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "836b7ff9e089f5a670a165c19e5426239434f9f3742e89c65bbaddbeb0b5f063",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/72-avatar-history.ax.txt"
+  },
+  {
+    "name": "73-change-password-form.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/73-change-password-form.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "e8357ffd2321252591c60c67d32991adead41f48d5bee35213d3dce3652d0d3f",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/73-change-password-form.ax.txt"
+  },
+  {
+    "name": "76-task-create-recheck.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/76-task-create-recheck.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "9fc001969ee358c7ad1115cdb070bf7103068b67b110e95281a01fe1ac4d1018",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/76-task-create-recheck.ax.txt"
+  },
+  {
+    "name": "77-task-create-stable.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/77-task-create-stable.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "04d2a863941a3632fdc6bfd811ef459dd14fef19e2f7549503b45d3ab345df4e",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/77-task-create-stable.ax.txt"
+  },
+  {
+    "name": "78-contacts-accessibility-recheck.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/78-contacts-accessibility-recheck.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "77f884ebfdd651dfe7cc6528fa66236ac3d2ec3c6809c20cdbe3619024793758",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/78-contacts-accessibility-recheck.ax.txt"
+  },
+  {
+    "name": "79-profile-menu.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/79-profile-menu.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "00b2d94e1ac47d04d5e0edd2229f1efaf147ff88c6036c3637c960ebf991ad20",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/79-profile-menu.ax.txt"
+  },
+  {
+    "name": "80-main-zoom-restored.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/80-main-zoom-restored.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "77d253ea4eb32486a6f733ae4e04cc6306c1ffbe386fa5ff49abbd7de2b008a1",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/80-main-zoom-restored.ax.txt"
+  },
+  {
+    "name": "81-profile-dialog-stable.png",
+    "path": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/81-profile-dialog-stable.png",
+    "pixels": [
+      3600,
+      2260
+    ],
+    "sha256": "493ff82680667a2581e3e013beaadad4c78a88cec61ffb0aa56df30f8c6a737d",
+    "ax": "/Users/newtech/.codex/visualizations/2026/12/08/01a254a6-0e4e-71f0-b83c-004568366f1b/zingalo-ui-audit/81-profile-dialog-stable.ax.txt"
+  }
+]

@@ -46,7 +46,16 @@ const PHOTO_MAX_W: f32 = 360.0;
 const PHOTO_MAX_H: f32 = 320.0;
 
 fn header_height() -> f32 {
-    (64.0 * theme::current_font_scale().max(1.0)).round()
+    (68.0 * theme::current_font_scale().max(1.0)).round()
+}
+
+/// Returns `(title_block_h, top_pad, title_row_h)` for the chat header title/subtitle stack.
+fn header_title_block_metrics(hdr_h: f32, font_scale: f32) -> (f32, f32, f32) {
+    let scale = font_scale.max(1.0);
+    let block_h = (hdr_h - 4.0 * scale).max(58.0 * scale);
+    let top_pad = 2.0 * scale;
+    let title_row_h = 24.0 * scale;
+    (block_h, top_pad, title_row_h)
 }
 
 fn paint_plus_icon(painter: &egui::Painter, center: Pos2, size: f32, color: Color32) {
@@ -1672,7 +1681,7 @@ fn draw_empty_state(ui: &mut egui::Ui, pal: &ZaloPalette, lang: &str) {
             let avail_h = ui.available_height();
             ui.add_space((avail_h * 0.34).max(40.0));
             ui.label(theme::bold(
-                crate::i18n::tr(lang, "Chào mừng đến với Zalo"),
+                crate::i18n::tr(lang, "Chào mừng đến với AloChat"),
                 22.0,
                 pal.text_primary,
             ));
@@ -1684,7 +1693,11 @@ fn draw_empty_state(ui: &mut egui::Ui, pal: &ZaloPalette, lang: &str) {
             ));
             ui.add_space(10.0);
             ui.label(theme::regular(
-                crate::i18n::tr(lang, "Bấm Ctrl+K để tìm kiếm nhanh cuộc trò chuyện"),
+                if cfg!(target_os = "macos") {
+                    crate::i18n::tr(lang, "Bấm ⌘K để tìm kiếm nhanh cuộc trò chuyện")
+                } else {
+                    crate::i18n::tr(lang, "Bấm Ctrl+K để tìm kiếm nhanh cuộc trò chuyện")
+                },
                 12.5,
                 pal.text_muted,
             ));
@@ -2036,25 +2049,41 @@ fn draw_header(
         .collect();
 
     let verified_label = crate::i18n::tr(&lang, "Đã xác thực");
+    let (title_block_h, title_top_pad, title_row_h) =
+        header_title_block_metrics(hdr_h, theme::current_font_scale());
     let title_block_resp = hdr_ui.allocate_ui_with_layout(
-        Vec2::new(title_block_w, (hdr_h - 12.0).max(44.0)),
+        Vec2::new(title_block_w, title_block_h),
         Layout::top_down(Align::LEFT),
         |ui| {
-            ui.add_space(6.0);
+            ui.set_clip_rect(ui.max_rect().intersect(ui.clip_rect()));
+            ui.add_space(title_top_pad);
             ui.spacing_mut().item_spacing.y = 2.0;
+            let show_labels_in_header = title_block_w >= 190.0;
+            let reserve_for_badges = if show_labels_in_header && (!assigned_labels.is_empty() || !is_cloud) {
+                120.0
+            } else {
+                0.0
+            };
             let title_resp = ui
                 .horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 6.0;
-                    let mut resp = ui.add(
-                        Label::new(theme::semibold(&title, 15.5, pal.text_primary))
-                            .selectable(false)
-                            .truncate()
-                            .sense(if profile_clickable {
-                                Sense::click()
-                            } else {
-                                Sense::hover()
-                            }),
-                    );
+                    let mut resp = ui
+                        .allocate_ui(
+                            Vec2::new((title_block_w - reserve_for_badges).max(60.0), title_row_h),
+                            |ui| {
+                                ui.add(
+                                    Label::new(theme::semibold(&title, 15.5, pal.text_primary))
+                                        .selectable(false)
+                                        .truncate()
+                                        .sense(if profile_clickable {
+                                            Sense::click()
+                                        } else {
+                                            Sense::hover()
+                                        }),
+                                )
+                            },
+                        )
+                        .inner;
                     if let Some(bio) = user_bio.as_deref() {
                         resp = resp.on_hover_text(bio);
                     }
@@ -2102,7 +2131,7 @@ fn draw_header(
                         );
                         mute_resp.on_hover_text(crate::i18n::tr(&lang, "Tắt thông báo"));
                     }
-                    for lbl in assigned_labels.iter().take(2) {
+                    for lbl in assigned_labels.iter().take(if show_labels_in_header { 2 } else { 0 }) {
                         let c = parse_label_hex_color(&lbl.color, pal.accent_blue);
                         let lbl_text = if lbl.emoji.trim().is_empty() {
                             lbl.text.clone()
@@ -2111,7 +2140,7 @@ fn draw_header(
                         };
                         draw_account_badge_pill(ui, pal, &lbl_text, c);
                     }
-                    if assigned_labels.len() > 2 {
+                    if show_labels_in_header && assigned_labels.len() > 2 {
                         draw_account_badge_pill(
                             ui,
                             pal,
@@ -2119,7 +2148,7 @@ fn draw_header(
                             pal.text_muted,
                         );
                     }
-                    if !is_cloud {
+                    if show_labels_in_header && !is_cloud {
                         let lbl_tip = crate::i18n::tr(&lang, "Gắn thẻ phân loại");
                         let lbl_btn = ui
                             .add(
@@ -2135,7 +2164,7 @@ fn draw_header(
                         lbl_btn.widget_info(|| {
                             egui::WidgetInfo::labeled(egui::Role::Button, true, lbl_tip)
                         });
-                        egui::Popup::menu(&lbl_btn).show(|ui| {
+                        egui::Popup::menu(&lbl_btn).width(196.0).show(|ui| {
                             ui.set_min_width(180.0);
                             if state.labels.is_empty() {
                                 ui.label(theme::regular(
@@ -2563,7 +2592,7 @@ fn draw_header(
             .inner
             .on_disabled_hover_text(tr_all_tip);
         if !e2ee_active {
-            egui::Popup::menu(&tr_hdr_btn).show(|ui| {
+            egui::Popup::menu(&tr_hdr_btn).width(196.0).show(|ui| {
                 ui.set_min_width(180.0);
                 if ui.button(tr_all_label).clicked() {
                     let batch_msgs: Vec<DbMessage> = state
@@ -2658,7 +2687,7 @@ fn draw_header(
                 )
             };
 
-            egui::Popup::menu(&ttl_resp).show(|ui| {
+            egui::Popup::menu(&ttl_resp).width(176.0).show(|ui| {
                 ui.set_min_width(140.0);
                 ui.label(theme::semibold(
                     crate::i18n::tr(&lang, "Tự động xóa tin nhắn"),
@@ -2877,7 +2906,6 @@ fn draw_active_call_strip(
                     if ui
                         .add(
                             Button::new(theme::semibold(end_label, 12.0, Color32::WHITE))
-                                .small()
                                 .fill(pal.danger_btn_bg)
                                 .stroke(Stroke::NONE)
                                 .corner_radius(CornerRadius::same(6)),
@@ -3007,8 +3035,7 @@ fn draw_ws_banner(ui: &mut egui::Ui, state: &AppState, runtime: &RuntimeHandle, 
                                 crate::i18n::tr(lang, "Kết nối lại"),
                                 12.0,
                                 pal.text_primary,
-                            ))
-                                .small(),
+                            )),
                         )
                         .on_hover_cursor(CursorIcon::PointingHand)
                         .clicked()
@@ -3464,7 +3491,7 @@ fn draw_multi_select_bar(
             };
 
             if delete_enabled && is_group_owner_or_admin {
-                egui::Popup::menu(&delete_resp).show(|ui| {
+                egui::Popup::menu(&delete_resp).width(196.0).show(|ui| {
                     if ui
                         .button(crate::i18n::tr(&lang, "Xóa phía tôi"))
                         .clicked()
@@ -3554,7 +3581,7 @@ fn draw_multi_select_bar(
                         .min_size(Vec2::new(64.0, 32.0)),
                 );
                 if selected_count > 0 {
-                    egui::Popup::menu(&more_resp).show(|ui| {
+                    egui::Popup::menu(&more_resp).width(196.0).show(|ui| {
                         ui.set_min_width(175.0);
                         if ui
                             .button(crate::i18n::tr(&lang, "Sao chép các tin đã chọn (Ctrl+C)"))
@@ -4038,7 +4065,6 @@ fn draw_pinned_banner(
                                         11.5,
                                         pal.danger_red,
                                     ))
-                                    .small()
                                     .fill(pal.card_bg)
                                     .stroke(Stroke::new(1.0, pal.border))
                                     .corner_radius(CornerRadius::same(8)),
@@ -5357,8 +5383,7 @@ fn draw_messages(
                                     crate::i18n::tr(&lang, "Tải tin nhắn cũ hơn"),
                                     12.0,
                                     pal.text_primary,
-                                ))
-                                .small(),
+                                )),
                             )
                             .on_hover_cursor(CursorIcon::PointingHand)
                             .clicked()
@@ -5750,8 +5775,7 @@ fn draw_messages(
                                     crate::i18n::tr(&lang, "Tải tin nhắn mới hơn"),
                                     12.0,
                                     pal.text_primary,
-                                ))
-                                .small(),
+                                )),
                             )
                             .on_hover_cursor(CursorIcon::PointingHand)
                             .clicked()
@@ -7524,9 +7548,11 @@ fn draw_message_row(
 
     let select_reserve = if state.multi_select_mode { 30.0 } else { 0.0 };
     let avail_w = (ui.available_width() - select_reserve).max(0.0);
+    let hard_max_bubble_w = (avail_w - 28.0).max(120.0);
     let max_bubble_w = (avail_w * 0.64)
         .min((avail_w - 190.0).max(260.0))
-        .clamp(220.0, 460.0);
+        .clamp(120.0, 460.0)
+        .min(hard_max_bubble_w);
     let row_layout = if msg.is_self {
         Layout::right_to_left(Align::TOP)
     } else {
@@ -7594,8 +7620,10 @@ fn draw_message_row(
         }
 
         if let Some(bubble_w) = self_bubble_w {
+            let safe_bubble_w = bubble_w.min((ui.available_width() - 2.0).max(40.0));
+            ui.add_space(2.0);
             ui.allocate_ui_with_layout(
-                Vec2::new(bubble_w, 0.0),
+                Vec2::new(safe_bubble_w, 0.0),
                 Layout::top_down(Align::Min),
                 |ui| draw_bubble_box(ui, state, runtime, pal, ctx, att, bubble_style),
             )
@@ -8982,7 +9010,7 @@ fn draw_floating_hover_bar_and_reactions(
                                 .inner
                                 .on_disabled_hover_text(tr_tip);
                             if !e2ee_active {
-                                let tr_popup = egui::Popup::menu(&tr_btn).show(|ui| {
+                                let tr_popup = egui::Popup::menu(&tr_btn).width(180.0).show(|ui| {
                                     if is_translated {
                                         if ui
                                             .button(crate::i18n::tr(&ui_lang, "Ẩn bản dịch"))
@@ -9106,7 +9134,7 @@ fn draw_floating_hover_bar_and_reactions(
                         } else {
                             target.batch_msgs.as_slice()
                         };
-                        let popup_out = egui::Popup::menu(&more_btn).show(|ui| {
+                        let popup_out = egui::Popup::menu(&more_btn).width(196.0).show(|ui| {
                             draw_message_context_menu(ui, state, runtime, &menu_item, batch);
                         });
                         if popup_out.is_some() {
@@ -9978,6 +10006,8 @@ fn measure_self_bubble_width(
             .contains_key(&first_url)
             .hash(&mut hasher);
     }
+    let avail = ui.available_rect_before_wrap();
+    (avail.width().round() as i32).hash(&mut hasher);
     let sig_hash = hasher.finish();
 
     let width_id = ui.scope_id().with("self_bubble_w");
@@ -9987,8 +10017,8 @@ fn measure_self_bubble_width(
         return cached_w;
     }
 
-    let avail = ui.available_rect_before_wrap();
-    let max_outer_w = (style.max_bubble_w + 26.0).min(avail.width().max(26.0));
+    let safe_avail_w = (avail.width() - 2.0).max(26.0);
+    let max_outer_w = (style.max_bubble_w + 26.0).min(safe_avail_w);
     let measure_rect =
         Rect::from_min_size(avail.min, Vec2::new(max_outer_w, avail.height().max(400.0)));
     let mut measure_ui = ui.new_child(
@@ -10203,9 +10233,7 @@ fn draw_bubble_box(
         )
         && msg.quote.is_none()
         && message_urgency(msg) == 0;
-    let has_caption = !att.description.trim().is_empty()
-        && att.description.trim() != "[Hình ảnh]"
-        && att.description.trim() != "[GIF]";
+    let has_caption = image_caption_text(att).is_some();
 
     if is_edge_photo && !has_caption {
         let stroke = bubble_highlight_stroke(pal, style.highlight_alpha, Stroke::new(1.0, pal.border));
@@ -10460,17 +10488,7 @@ fn draw_bubble_content(
         }
         AttachmentRenderKind::Image => {
             draw_photo_content(ui, state, runtime, pal, item, false);
-            let desc = att.description.trim();
-            let caption = if !desc.is_empty() && desc != "[Hình ảnh]" && !is_bubble_placeholder_text(desc) {
-                Some(att.description.as_str())
-            } else if !preferred_thumb_url(att).is_empty() {
-                let t = att.title.trim();
-                (!t.is_empty() && t != "[Hình ảnh]" && !is_bubble_placeholder_text(t))
-                    .then_some(att.title.as_str())
-            } else {
-                None
-            };
-            if let Some(cap) = caption {
+            if let Some(cap) = image_caption_text(att) {
                 ui.add_space(4.0);
                 draw_styled_text_block(ui, state, pal, thread, msg, cap);
             }
@@ -11548,8 +11566,7 @@ fn draw_sticker_pack_popover_if_open(
                                     } else {
                                         Stroke::NONE
                                     })
-                                    .corner_radius(CornerRadius::same(7))
-                                    .small(),
+                                    .corner_radius(CornerRadius::same(7)),
                                 )
                                 .on_hover_cursor(CursorIcon::PointingHand)
                                 .clicked()
@@ -11564,8 +11581,7 @@ fn draw_sticker_pack_popover_if_open(
                                 .add(
                                     Button::new(theme::regular("Mở kho", 12.0, pal.accent_blue))
                                         .fill(pal.selected_bg)
-                                        .corner_radius(CornerRadius::same(7))
-                                        .small(),
+                                        .corner_radius(CornerRadius::same(7)),
                                 )
                                 .on_hover_cursor(CursorIcon::PointingHand)
                                 .clicked()
@@ -12089,7 +12105,6 @@ fn draw_file_card(
                                 12.0,
                                 pal.accent_blue,
                             ))
-                                .small()
                                 .fill(pal.selected_bg),
                         )
                         .clicked()
@@ -12114,8 +12129,7 @@ fn draw_file_card(
                             },
                             12.0,
                             pal.text_primary,
-                        ))
-                        .small(),
+                        )),
                     )
                     .clicked()
                         && !multi_select
@@ -12144,8 +12158,7 @@ fn draw_file_card(
                             crate::i18n::tr(&lang, "Lưu..."),
                             12.0,
                             pal.text_primary,
-                        ))
-                        .small(),
+                        )),
                     )
                     .clicked()
                         && !multi_select
@@ -12164,8 +12177,7 @@ fn draw_file_card(
                             crate::i18n::tr(&lang, "Mở thư mục"),
                             12.0,
                             pal.text_primary,
-                        ))
-                        .small(),
+                        )),
                     )
                     .clicked()
                         && !multi_select
@@ -12433,7 +12445,6 @@ fn draw_voice_card(
                     pal.text_secondary
                 },
             ))
-            .small()
             .fill(pal.input_bg)
             .stroke(Stroke::new(1.0, pal.border))
             .corner_radius(CornerRadius::same(8)),
@@ -12478,7 +12489,6 @@ fn draw_voice_card(
                         11.0,
                         pal.accent_blue,
                     ))
-                        .small()
                         .fill(pal.selected_bg)
                         .corner_radius(CornerRadius::same(6)),
                 )
@@ -12571,7 +12581,6 @@ fn draw_voice_card(
                 11.5,
                 pal.accent_blue,
             ))
-            .small()
             .fill(pal.selected_bg)
             .corner_radius(CornerRadius::same(6)),
         );
@@ -12787,7 +12796,6 @@ fn draw_link_card(
                     11.5,
                     pal.accent_blue,
                 ))
-                    .small()
                     .fill(pal.selected_bg)
                     .corner_radius(CornerRadius::same(6)),
             )
@@ -12918,8 +12926,7 @@ fn draw_contact_card(
                             Color32::WHITE,
                         ))
                             .fill(pal.primary_btn_bg)
-                            .corner_radius(CornerRadius::same(6))
-                            .small(),
+                            .corner_radius(CornerRadius::same(6)),
                     )
                     .clicked()
                         && !multi_select
@@ -12945,8 +12952,7 @@ fn draw_contact_card(
                         ))
                             .fill(pal.input_bg)
                             .stroke(Stroke::new(1.0, pal.border))
-                            .corner_radius(CornerRadius::same(6))
-                            .small(),
+                            .corner_radius(CornerRadius::same(6)),
                     )
                     .clicked()
                         && !multi_select
@@ -13294,8 +13300,7 @@ fn draw_call_log_card(
                 pal.accent_blue,
             ))
             .fill(pal.selected_bg)
-            .corner_radius(CornerRadius::same(6))
-            .small(),
+            .corner_radius(CornerRadius::same(6)),
         );
         let call_btn = if !multi_select && !voip_available {
             call_btn.on_disabled_hover_text(crate::i18n::tr(
@@ -13738,8 +13743,7 @@ fn draw_group_invite_card(
                             Color32::WHITE,
                         ))
                         .fill(pal.primary_btn_bg)
-                        .corner_radius(CornerRadius::same(6))
-                        .small(),
+                        .corner_radius(CornerRadius::same(6)),
                     )
                     .clicked()
                         && !multi_select
@@ -13760,8 +13764,7 @@ fn draw_group_invite_card(
                         ))
                             .fill(pal.input_bg)
                             .stroke(Stroke::new(1.0, pal.border))
-                            .corner_radius(CornerRadius::same(6))
-                            .small(),
+                            .corner_radius(CornerRadius::same(6)),
                     )
                     .clicked()
                         && !multi_select
@@ -13867,8 +13870,7 @@ fn draw_sticker_pack_card(
                     pal.accent_blue,
                 ))
                     .fill(pal.selected_bg)
-                    .corner_radius(CornerRadius::same(6))
-                    .small(),
+                    .corner_radius(CornerRadius::same(6)),
             )
             .clicked()
                 && !multi_select
@@ -14071,8 +14073,7 @@ fn draw_todo_card(
                         } else {
                             Stroke::NONE
                         })
-                        .corner_radius(CornerRadius::same(6))
-                        .small(),
+                        .corner_radius(CornerRadius::same(6)),
                     )
                     .clicked()
                         && !multi_select
@@ -14095,8 +14096,7 @@ fn draw_todo_card(
                             ))
                                 .fill(pal.input_bg)
                                 .stroke(Stroke::new(1.0, pal.border))
-                                .corner_radius(CornerRadius::same(6))
-                                .small(),
+                                .corner_radius(CornerRadius::same(6)),
                         )
                         .clicked()
                         && !multi_select
@@ -14116,8 +14116,7 @@ fn draw_todo_card(
                         pal.accent_blue,
                     ))
                         .fill(pal.selected_bg)
-                        .corner_radius(CornerRadius::same(6))
-                        .small(),
+                        .corner_radius(CornerRadius::same(6)),
                 )
                 .clicked()
                     && !multi_select
@@ -14274,8 +14273,7 @@ fn draw_reminder_card(
                         } else {
                             Stroke::new(1.0, pal.border)
                         })
-                        .corner_radius(CornerRadius::same(6))
-                        .small(),
+                        .corner_radius(CornerRadius::same(6)),
                     )
                     .clicked()
                         && !multi_select
@@ -14310,8 +14308,7 @@ fn draw_reminder_card(
                         } else {
                             Stroke::new(1.0, pal.border)
                         })
-                        .corner_radius(CornerRadius::same(6))
-                        .small(),
+                        .corner_radius(CornerRadius::same(6)),
                     )
                     .clicked()
                         && !multi_select
@@ -14334,8 +14331,7 @@ fn draw_reminder_card(
                         pal.accent_blue,
                     ))
                         .fill(pal.selected_bg)
-                        .corner_radius(CornerRadius::same(6))
-                        .small(),
+                        .corner_radius(CornerRadius::same(6)),
                 )
                 .clicked()
                     && !multi_select
@@ -14479,8 +14475,7 @@ fn draw_location_card(
                         pal.accent_blue,
                     ))
                         .fill(pal.selected_bg)
-                        .corner_radius(CornerRadius::same(6))
-                        .small(),
+                        .corner_radius(CornerRadius::same(6)),
                 )
                 .clicked()
                     && !multi_select
@@ -15066,7 +15061,6 @@ fn draw_poll_detail_body(
                         12.0,
                         Color32::WHITE,
                     ))
-                        .small()
                         .fill(pal.primary_btn_bg)
                         .corner_radius(CornerRadius::same(6)),
                 );
@@ -15154,7 +15148,6 @@ fn draw_poll_detail_body(
                             11.5,
                             pal.danger_red,
                         ))
-                            .small()
                             .fill(pal.input_bg)
                             .stroke(Stroke::new(1.0, pal.border))
                             .corner_radius(CornerRadius::same(6)),
@@ -15175,7 +15168,6 @@ fn draw_poll_detail_body(
                             11.5,
                             pal.accent_blue,
                         ))
-                            .small()
                             .fill(pal.selected_bg)
                             .corner_radius(CornerRadius::same(6)),
                     )
@@ -15734,7 +15726,6 @@ fn draw_styled_text_block(
                                                 10.5,
                                                 pal.accent_blue,
                                             ))
-                                            .small()
                                             .fill(pal.card_bg)
                                             .stroke(Stroke::new(1.0, pal.border))
                                             .corner_radius(CornerRadius::same(5)),
@@ -18230,7 +18221,6 @@ fn draw_other_thread_recording_pill(
                     if ui
                         .add(
                             Button::new(theme::regular("Hủy", 12.0, pal.danger_red))
-                                .small()
                                 .fill(pal.card_bg)
                                 .stroke(Stroke::new(1.0, pal.border))
                                 .corner_radius(CornerRadius::same(6)),
@@ -18500,7 +18490,6 @@ fn draw_composer_translate_suggest_banner(
                     if ui
                         .add(
                             Button::new(theme::semibold(replace_label, 11.5, pal.accent_blue))
-                                .small()
                                 .fill(pal.selected_bg)
                                 .stroke(Stroke::new(1.0, pal.border))
                                 .corner_radius(CornerRadius::same(8)),
@@ -21283,7 +21272,7 @@ fn draw_composer_toolbar(
     let gif_active = picker_open && state.composer_tab == ComposerTab::Gif;
     let toolbar_perms = resolve_group_permissions(state, thread);
     let e2ee_active = is_e2ee_thread_active(state, thread);
-    let compact = ui.available_width() < 600.0;
+    let compact = true;
     let ui_lang = state.settings.ui_language.clone();
     let e2ee_unsupported_tip =
         crate::i18n::tr(&ui_lang, "Chưa hỗ trợ trong hội thoại mã hóa đầu cuối");
@@ -21524,7 +21513,7 @@ fn draw_composer_toolbar(
                 6.0,
                 crate::i18n::tr(&ui_lang, "Chụp màn hình"),
             );
-            egui::Popup::menu(&shot_btn).show(|ui| {
+            egui::Popup::menu(&shot_btn).width(196.0).show(|ui| {
                 if ui
                     .button(crate::i18n::tr(&ui_lang, "Chụp toàn màn hình"))
                     .clicked()
@@ -21536,7 +21525,7 @@ fn draw_composer_toolbar(
                     ui.close();
                 }
                 if ui
-                    .button(crate::i18n::tr(&ui_lang, "Chụp không kèm cửa sổ Zalo"))
+                    .button(crate::i18n::tr(&ui_lang, "Chụp không kèm cửa sổ AloChat"))
                     .clicked()
                 {
                     runtime.send(UiCommand::CaptureScreenshot {
@@ -21593,7 +21582,7 @@ fn draw_composer_toolbar(
                         more_btn.rect,
                     );
                 });
-                egui::Popup::menu(&more_btn).show(|ui| {
+                egui::Popup::menu(&more_btn).width(210.0).show(|ui| {
                     ui.set_min_width(195.0);
                     if ui
                         .button(crate::i18n::tr(&ui_lang, "Đính kèm thư mục"))
@@ -21809,7 +21798,7 @@ fn draw_composer_toolbar(
                     6.0,
                     crate::i18n::tr(&ui_lang, "Tin nhắn nhanh"),
                 );
-                egui::Popup::menu(&qm_btn).show(|ui| {
+                egui::Popup::menu(&qm_btn).width(220.0).show(|ui| {
                     ui.set_min_width(200.0);
                     let qms = state.quick_messages.clone();
                     if qms.is_empty() {
@@ -22044,6 +22033,7 @@ fn draw_composer_toolbar(
                 let recent_pop_id = Id::unique(("composer_recent_files_popup", thread_map_key));
                 egui::Popup::menu(&recent_btn)
                     .id(recent_pop_id)
+                    .width(220.0)
                     .show(|ui| {
                         draw_windows_recent_files_menu(ui, state, runtime, pal, thread);
                     });
@@ -23371,7 +23361,6 @@ fn draw_picker_sticker_tab(
                 if ui
                     .add(
                         Button::new(theme::semibold("+ Tạo", 11.5, pal.accent_blue))
-                            .small()
                             .fill(pal.selected_bg)
                             .corner_radius(CornerRadius::same(10)),
                     )
@@ -23925,7 +23914,6 @@ fn draw_picker_gif_tab(
                         } else if ui
                             .add(
                                 Button::new(theme::regular("Tải thêm", 12.0, pal.accent_blue))
-                                    .small()
                                     .fill(pal.selected_bg)
                                     .corner_radius(CornerRadius::same(6)),
                             )
@@ -24922,6 +24910,24 @@ fn parse_pinned_topic_preview(topic: &PinnedTopicItem) -> (String, Option<String
     }
 
     (body, msg_id, poll_id)
+}
+
+fn image_caption_text(att: &ParsedMessageAttachment) -> Option<&str> {
+    let desc = att.description.trim();
+    if !desc.is_empty()
+        && desc != "[Hình ảnh]"
+        && desc != "[GIF]"
+        && !is_bubble_placeholder_text(desc)
+    {
+        return Some(att.description.as_str());
+    }
+    if att.kind == AttachmentRenderKind::Image && !preferred_thumb_url(att).is_empty() {
+        let t = att.title.trim();
+        if !t.is_empty() && t != "[Hình ảnh]" && !is_bubble_placeholder_text(t) {
+            return Some(att.title.as_str());
+        }
+    }
+    None
 }
 
 fn preferred_thumb_url(att: &ParsedMessageAttachment) -> &str {
@@ -27889,6 +27895,56 @@ mod tests {
     #[test]
     fn header_height_respects_minimum_64_px_base() {
         assert!(header_height() >= 64.0);
+    }
+
+    #[test]
+    fn header_subtitle_fits_within_title_block_without_clipping() {
+        let ctx = egui::Context::default();
+        let pal = &theme::LIGHT_PALETTE;
+        let mut raw_input = egui::RawInput::default();
+        raw_input.screen_rect = Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(600.0, 120.0)));
+        let mut out = ctx.run_ui(raw_input, |ui| {
+            let hdr_h = header_height();
+            let (block_h, top_pad, title_row_h) = header_title_block_metrics(hdr_h, 1.0);
+            let mut sub_rect = Rect::NOTHING;
+            let mut clipped_bottom = 0.0;
+            let _ = ui.allocate_ui_with_layout(
+                Vec2::new(360.0, block_h),
+                Layout::top_down(Align::LEFT),
+                |ui| {
+                    clipped_bottom = ui.max_rect().bottom();
+                    ui.add_space(top_pad);
+                    ui.spacing_mut().item_spacing.y = 2.0;
+                    ui.horizontal(|ui| {
+                        ui.allocate_ui(Vec2::new(140.0, title_row_h), |ui| {
+                            ui.add(
+                                Label::new(theme::semibold("Nguyễn Quốc An", 15.5, pal.text_primary))
+                                    .truncate(),
+                            );
+                        });
+                        draw_account_badge_pill(ui, pal, "Công việc", pal.pin_amber);
+                    });
+                    sub_rect = ui
+                        .add(
+                            Label::new(theme::regular("Trạng thái truy cập ẩn", 12.5, pal.text_muted))
+                                .truncate(),
+                        )
+                        .rect;
+                },
+            );
+            assert!(
+                sub_rect.bottom() <= clipped_bottom,
+                "subtitle bottom {} exceeds clipped title block bottom {}",
+                sub_rect.bottom(),
+                clipped_bottom
+            );
+            assert!(
+                block_h - top_pad >= 56.0,
+                "usable title block height {} is too tight for badge + Vietnamese subtitle",
+                block_h - top_pad
+            );
+        });
+        out.textures_delta.clear();
     }
 
     #[test]

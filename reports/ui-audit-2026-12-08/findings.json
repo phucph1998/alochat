@@ -1,0 +1,236 @@
+[
+  {
+    "id": "UI-001",
+    "priority": "P1",
+    "title": "Nút tạo công việc đổi nhãn nhưng không mở biểu mẫu",
+    "category": "Behavior",
+    "scope": "Runtime v1.0.1 + source hiện tại + probe egui",
+    "location": "vendor/zalo-rust/crates/zalo-app/src/ui/contacts_view.rs:6322; :6336; :6415",
+    "evidence": [
+      "24-task-create.png",
+      "77-task-create-stable.png",
+      "77-task-create-stable.ax.txt",
+      "repo:probe-result.txt"
+    ],
+    "impact": "Không thể bắt đầu nhập công việc từ thao tác chính của màn hình Giao việc.",
+    "recommendation": "Dùng một ID ổn định chung hoặc truyền cờ mở form từ workspace xuống header. Đọc và ghi cờ trong cùng scope; không đổi cấu trúc giao diện ngoài phần này.",
+    "acceptance": "Bấm + Tạo công việc mới thấy trường tiêu đề, mô tả, người nhận, hạn và nút tạo; bấm Ẩn biểu mẫu đóng form. Giữ đúng qua nhiều frame và ở 820×560/1024×768.",
+    "command": "$impeccable harden"
+  },
+  {
+    "id": "UI-002",
+    "priority": "P1",
+    "title": "Nội dung danh bạ nhìn thấy nhưng thiếu trong cây accessibility",
+    "category": "Accessibility",
+    "scope": "Đã tái hiện trên runtime v1.0.1; chưa xác nhận trên binary build từ source hiện tại",
+    "location": "vendor/zalo-rust/crates/zalo-app/src/ui/contacts_view.rs:91; :984; :1290",
+    "evidence": [
+      "15-contacts-friends.png",
+      "78-contacts-accessibility-recheck.png",
+      "78-contacts-accessibility-recheck.ax.txt"
+    ],
+    "impact": "Cây AX ở lượt kiểm tra ổn định chỉ có rail và sidebar. Danh sách bạn, bộ lọc, sắp xếp và các nút hàng nhìn thấy trên ảnh không được công cụ AX truy cập. Chưa chạy VoiceOver end-to-end.",
+    "recommendation": "Build lại source hiện tại trước khi sửa vì source đã có widget_info ở các hàng. Đối chiếu AccessKit của phần nội dung chính, scope/panel và cây AX ở bản build mới; bổ sung role, tên, trạng thái và hành động còn thiếu.",
+    "acceptance": "Mỗi hàng nhìn thấy có tên truy cập được; thao tác hàng, bộ lọc và sắp xếp xuất hiện trong AX, có thứ tự focus hợp lý; xác minh riêng với VoiceOver và bàn phím.",
+    "command": "$impeccable audit"
+  },
+  {
+    "id": "UI-003",
+    "priority": "P2",
+    "title": "Tin nhắn nhanh hiển thị nguyên JSON",
+    "category": "Content / data rendering",
+    "scope": "Runtime + source hiện tại",
+    "location": "vendor/zalo-rust/crates/zalo-app/src/ui/modals.rs:7623",
+    "evidence": [
+      "13-settings-quickmessages-en.png",
+      "13-settings-quickmessages-en.ax.txt"
+    ],
+    "impact": "Người dùng phải đọc cấu trúc title/params để tìm nội dung mẫu. Chuỗi kỹ thuật chiếm diện tích và làm giảm khả năng nhận diện mẫu trả lời.",
+    "recommendation": "Chuẩn hóa payload tin nhanh thành văn bản hiển thị; tách title khỏi JSON khi đúng định dạng, giữ fallback cho tin văn bản thường. Áp dụng cùng cách chuẩn hóa cho xem trước và sửa mẫu.",
+    "acceptance": "Mẫu có message JSON hiển thị câu trong title; message plain text vẫn nguyên vẹn; params/null và dấu ngoặc JSON không xuất hiện trong phần nội dung người dùng đọc.",
+    "command": "$impeccable clarify"
+  },
+  {
+    "id": "UI-004",
+    "priority": "P2",
+    "title": "Chế độ English còn nhiều chuỗi hệ thống tiếng Việt",
+    "category": "Localization",
+    "scope": "Runtime + kiểm tra dictionary/source",
+    "location": "vendor/zalo-rust/crates/zalo-app/src/ui/modals.rs:4477; :4487; :4495; ui/conversation_list.rs (banner sync); i18n.rs",
+    "evidence": [
+      "08-settings-general-en.png",
+      "08-settings-general-en.ax.txt",
+      "repo:translation-check.json"
+    ],
+    "impact": "Ngôn ngữ giao diện thiếu nhất quán. Banner đồng bộ, thông tin cập nhật và thông báo cập nhật ngôn ngữ vẫn tiếng Việt; đây là chuỗi hệ thống, không phải nội dung tin nhắn do người dùng viết.",
+    "recommendation": "Đưa toàn bộ chuỗi hệ thống và format động qua tr(), bổ sung key tiếng Anh; giữ nguyên tên, tin nhắn và nội dung người dùng.",
+    "acceptance": "Khi chọn English, banner sync, update status, nút update và toast của thao tác đổi ngôn ngữ đều là tiếng Anh. Thử lại ở cả cỡ chữ 100% và 130%.",
+    "command": "$impeccable clarify"
+  },
+  {
+    "id": "UI-005",
+    "priority": "P2",
+    "title": "Lỗi danh mục sản phẩm lộ thông báo API thô",
+    "category": "Error recovery",
+    "scope": "Runtime lỗi thật + UI source",
+    "location": "vendor/zalo-rust/crates/zalo-app/src/ui/modals.rs:21448; :21503",
+    "evidence": [
+      "49-catalog.png",
+      "49-catalog.ax.txt"
+    ],
+    "impact": "Hiển thị Zalo API error (Some(113)) và thông điệp quyền truy cập, đồng thời nói Chưa có danh mục nào. Người dùng khó phân biệt lỗi tải với danh sách thực sự trống và không biết thao tác tiếp theo.",
+    "recommendation": "Ánh xạ lỗi không được cấp quyền thành thông báo ngắn, đúng khả năng tài khoản; không hiển thị empty state thành công khi tải thất bại. Giữ retry hoặc hướng dẫn phù hợp, chi tiết kỹ thuật đưa vào log.",
+    "acceptance": "Với lỗi 113, UI nói rõ tính năng chưa được hỗ trợ/cấp quyền; không hiện mã Rust/API thô, không khẳng định danh sách trống; đường phục hồi có ý nghĩa.",
+    "command": "$impeccable harden"
+  },
+  {
+    "id": "UI-006",
+    "priority": "P2",
+    "title": "zCloud dùng mã noise_id làm tên tệp",
+    "category": "Information architecture / content",
+    "scope": "Runtime + source hiện tại",
+    "location": "vendor/zalo-rust/crates/zalo-app/src/ui/modals.rs:27618",
+    "evidence": [
+      "45-zcloud-media.png",
+      "45-zcloud-media.ax.txt"
+    ],
+    "impact": "Danh sách hiển thị chuỗi định danh khó đọc nên khó chọn đúng tệp trước khi tải, đặc biệt khi nhiều mục có cùng dung lượng/ngày.",
+    "recommendation": "Ưu tiên metadata đã giải mã; khi tên chưa có, hiển thị nhãn có nghĩa theo loại tệp, ngày và kích thước, cùng trạng thái cần đồng bộ nếu phù hợp. Không trình bày mã nội bộ như tên thật.",
+    "acceptance": "Mục thiếu metadata có tên fallback dễ phân biệt; sau đồng bộ tên được cập nhật. Mã kỹ thuật không là nội dung chính của hàng.",
+    "command": "$impeccable clarify"
+  },
+  {
+    "id": "UI-007",
+    "priority": "P2",
+    "title": "Checkbox chọn tệp zCloud không có accessible name",
+    "category": "Accessibility",
+    "scope": "Runtime AX + source hiện tại",
+    "location": "vendor/zalo-rust/crates/zalo-app/src/ui/modals.rs:28193",
+    "evidence": [
+      "45-zcloud-media.ax.txt",
+      "45-zcloud-media.png"
+    ],
+    "impact": "Các checkbox được AX đọc như off, không nói mục nào sẽ được chọn. Người dùng cần công nghệ hỗ trợ khó thực hiện chọn nhiều tệp chính xác.",
+    "recommendation": "Đặt accessible name theo tên hiển thị của tệp và liên kết rõ với hàng; giữ thông báo selected/unselected và tên riêng cho thao tác tải của từng hàng.",
+    "acceptance": "AX/VoiceOver đọc Chọn <tên tệp> cùng trạng thái; nhiều hàng có tên khác nhau; có thể chọn và bỏ chọn bằng bàn phím.",
+    "command": "$impeccable audit"
+  },
+  {
+    "id": "UI-008",
+    "priority": "P2",
+    "title": "Hướng dẫn ghi Ctrl nhưng phím tắt thực tế dùng Command trên macOS",
+    "category": "Platform conventions",
+    "scope": "Đã thao tác Ctrl+K và Command+K + source",
+    "location": "vendor/zalo-rust/crates/zalo-app/src/app.rs:4076; ui/modals.rs:6135; ui/chat_view.rs:1687",
+    "evidence": [
+      "11-settings-shortcuts-en.png",
+      "55-keyboard-ctrl-k.ax.txt",
+      "56-keyboard-command-k.ax.txt",
+      "58-cloud-in-chat-search.ax.txt"
+    ],
+    "impact": "Ctrl+K không mở tìm kiếm trong lượt kiểm tra; Command+K đưa focus vào ô tìm kiếm. Copy và tooltip hướng người dùng macOS tới tổ hợp khác với handler.",
+    "recommendation": "Sinh nhãn phím tắt theo nền tảng từ cùng định nghĩa handler: ⌘/Command trên macOS, Ctrl trên Windows/Linux. Rà soát cả rail, welcome, toolbar và bảng phím tắt.",
+    "acceptance": "Nhãn của tìm kiếm, chuyển tab, định dạng và mở cài đặt khớp tổ hợp hoạt động trên mỗi OS; Command+K/F được kiểm chứng trên macOS.",
+    "command": "$impeccable clarify"
+  },
+  {
+    "id": "UI-009",
+    "priority": "P2",
+    "title": "Lựa chọn Follow Windows xuất hiện trên macOS",
+    "category": "Platform conventions",
+    "scope": "Runtime VI/EN + source hiện tại",
+    "location": "vendor/zalo-rust/crates/zalo-app/src/ui/modals.rs:5142",
+    "evidence": [
+      "03-settings-appearance-light.png",
+      "09-settings-appearance-en.png"
+    ],
+    "impact": "Người dùng macOS không biết mục tự động đang theo thiết lập nào và liệu có tác dụng trên máy của mình.",
+    "recommendation": "Đổi nhãn theo nền tảng và khả năng thực tế. Chỉ cung cấp chế độ tự động theo OS khi tích hợp đã có; giữ Bật/Tắt thủ công rõ ràng.",
+    "acceptance": "macOS không thấy nhãn Windows. Thay đổi Accessibility/appearance của OS được phản ánh nếu UI quảng bá chế độ tự động; nếu chưa hỗ trợ, trạng thái được nói rõ.",
+    "command": "$impeccable adapt"
+  },
+  {
+    "id": "UI-010",
+    "priority": "P2",
+    "title": "Tên ứng dụng trong shell và lời chào chưa thống nhất",
+    "category": "Brand / content",
+    "scope": "Runtime v1.0.1 + một số chuỗi còn trong source",
+    "location": "vendor/zalo-rust/crates/zalo-app/src/main.rs:91; app.rs:6872; ui/chat_view.rs:1670; ui/nav_rail.rs",
+    "evidence": [
+      "01-settings-general-vi-light.png",
+      "29-cloud-popout-chat.png",
+      "41-tools-menu.png"
+    ],
+    "impact": "README và bundle dùng AloChat nhưng tiêu đề chạy, lời chào, tên popout và menu khóa còn dùng Zalo; banner bản cũ còn ZingAlo. Nhận diện chủ thể ứng dụng không rõ.",
+    "recommendation": "Thống nhất tên sản phẩm AloChat trong shell/welcome/cửa sổ/cài đặt. Giữ Zalo ở nơi chỉ dịch vụ đăng nhập hoặc giao thức bên thứ ba; không thay tên trong nội dung người dùng.",
+    "acceptance": "Cài đặt bundle, cửa sổ chính, popout, welcome và menu khóa dùng cùng tên ứng dụng; thuật ngữ dịch vụ bên thứ ba được dùng đúng ngữ cảnh.",
+    "command": "$impeccable clarify"
+  },
+  {
+    "id": "UI-011",
+    "priority": "P2",
+    "title": "Toolbar soạn tin có quá nhiều icon cùng mức nhấn",
+    "category": "Taste / cognitive load",
+    "scope": "Đánh giá thiết kế từ screenshot và cây AX, không phải lỗi chức năng",
+    "location": "vendor/zalo-rust/crates/zalo-app/src/ui/chat_view.rs (composer toolbar, khoảng :18000 trở đi)",
+    "evidence": [
+      "29-cloud-popout-chat.png",
+      "69-formatting-toolbar.png"
+    ],
+    "impact": "Khoảng 20 thao tác cùng hàng, nhiều icon ít quen thuộc; bật định dạng thêm một hàng nữa. Tác vụ gửi ảnh/tệp phải cạnh tranh với thẻ ngân hàng, danh mục và các tiện ích ít dùng.",
+    "recommendation": "Giữ một nhóm thao tác thường dùng, gom tiện ích vào menu có nhãn Thêm, giữ thứ tự ổn định và lối truy cập bằng bàn phím. Giữ tooltip và accessible name đang có.",
+    "acceptance": "Người mới nhận ra gửi ảnh/tệp mà không phải dò toàn bộ hàng icon; tiện ích vẫn truy cập được; xác minh không mất thao tác ở 820px và popout 380px.",
+    "command": "$impeccable distill"
+  },
+  {
+    "id": "UI-012",
+    "priority": "P2",
+    "title": "Empty state của bộ lọc Cloud nói toàn bộ Cloud trống",
+    "category": "UX copy / states",
+    "scope": "Đối chiếu All có dữ liệu với Files trống trong runtime",
+    "location": "vendor/zalo-rust/crates/zalo-app/src/ui/contacts_view.rs (Cloud workspace empty state)",
+    "evidence": [
+      "27-cloud-workspace.png",
+      "28-cloud-empty-files.png",
+      "28-cloud-empty-files.ax.txt"
+    ],
+    "impact": "Khi chỉ tab Tệp không có dữ liệu, thông điệp Cloud của tôi chưa có nội dung lưu trữ dễ khiến người dùng hiểu các mục khác cũng mất hoặc chưa tải.",
+    "recommendation": "Dùng thông báo theo phạm vi: Chưa có tệp trong Cloud hoặc Không có kết quả cho bộ lọc này; giữ đường bỏ lọc và trạng thái đang tải/phân trang riêng.",
+    "acceptance": "All có dữ liệu nhưng Files trống thì copy chỉ nói Files; tìm kiếm không có kết quả khác với tài khoản mới; số đếm và phạm vi hiển thị rõ.",
+    "command": "$impeccable clarify"
+  },
+  {
+    "id": "UI-013",
+    "priority": "P2",
+    "title": "Token viền control chưa đạt mốc tương phản 3:1",
+    "category": "Contrast / design tokens",
+    "scope": "Đo source palette hiện tại, chưa phải chứng nhận WCAG của runtime",
+    "location": "vendor/zalo-rust/crates/zalo-app/src/theme.rs:127; :175; :738",
+    "evidence": [
+      "repo:palette-contrast.csv",
+      "repo:measure-palette.py"
+    ],
+    "impact": "Light: control_border/card_bg = 2.564, /input_bg = 2.289. Dark: 2.214 và 2.565. Khi viền là dấu hiệu cần thiết để nhận diện control, mức này thấp hơn benchmark 3:1.",
+    "recommendation": "Tăng tương phản viền control cần thiết hoặc cung cấp dấu hiệu thay thế đạt mốc. Không tăng tương phản mọi đường phân cách trang trí. Kiểm tra pixel của control sau khi build, cả focus/disabled.",
+    "acceptance": "Các ranh giới cần thiết đạt ≥3:1 trên nền kề; text chính/phụ vẫn ≥4.5:1 khi áp dụng. Đo riêng Glass với nền thực tế, không suy ra từ RGB chưa composite.",
+    "command": "$impeccable colorize"
+  },
+  {
+    "id": "UI-014",
+    "priority": "P2",
+    "title": "Thẻ tin nhắn Cloud bị cắt ở mép phải",
+    "category": "Layout / overflow",
+    "scope": "Đã thấy trên bản v1.0.1 ở cả khi đóng và mở drawer; chưa xác định nguyên nhân trên source mới",
+    "location": "vendor/zalo-rust/crates/zalo-app/src/ui/chat_view.rs:13368; :13431",
+    "evidence": [
+      "29-cloud-popout-chat.png",
+      "31-cloud-drawer-open.png",
+      "29-cloud-popout-chat-detail.jpg",
+      "31-cloud-drawer-open-detail.jpg"
+    ],
+    "impact": "Một phần card/ảnh bên phải nằm ngoài clip của vùng chat, viền phải không khép kín; mở drawer làm vùng nhìn thấy của card hẹp hơn.",
+    "recommendation": "Đo và giới hạn kích thước toàn bộ bubble + frame + margin theo vùng chat thực tế trước khi căn phải; kiểm tra lại sau ảnh tải xong và sau đóng/mở drawer. Xác minh trên build hiện tại trước khi thay đổi.",
+    "acceptance": "Toàn bộ card, ảnh, chữ và các nút nằm trong vùng chat; không bị clip ở mép phải ở các kích thước hỗ trợ, cả trước/sau tải ảnh và khi mở drawer.",
+    "command": "$impeccable layout"
+  }
+]

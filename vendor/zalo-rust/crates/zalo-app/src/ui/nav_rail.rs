@@ -183,7 +183,7 @@ pub fn draw(ui: &mut egui::Ui, state: &mut AppState, runtime: &RuntimeHandle) {
                     pal.nav_rail_active,
                     state.nav_tab == NavTab::Messages,
                     10.0,
-                    tr(lang, "Tin nhắn (Ctrl+1)"),
+                    tr(lang, if cfg!(target_os = "macos") { "Tin nhắn (⌘1)" } else { "Tin nhắn (Ctrl+1)" }),
                 );
                 msg_resp.widget_info(|| {
                     egui::WidgetInfo::labeled(egui::Role::Button, true, tr(lang, "Tin nhắn"))
@@ -230,7 +230,7 @@ pub fn draw(ui: &mut egui::Ui, state: &mut AppState, runtime: &RuntimeHandle) {
                     pal.nav_rail_active,
                     state.nav_tab == NavTab::Contacts,
                     10.0,
-                    tr(lang, "Danh bạ (Ctrl+2)"),
+                    tr(lang, if cfg!(target_os = "macos") { "Danh bạ (⌘2)" } else { "Danh bạ (Ctrl+2)" }),
                 );
                 contacts_resp.widget_info(|| {
                     egui::WidgetInfo::labeled(egui::Role::Button, true, tr(lang, "Danh bạ"))
@@ -261,7 +261,7 @@ pub fn draw(ui: &mut egui::Ui, state: &mut AppState, runtime: &RuntimeHandle) {
                     pal.nav_rail_active,
                     state.nav_tab == NavTab::Todo,
                     10.0,
-                    tr(lang, "Giao việc (Ctrl+3)"),
+                    tr(lang, if cfg!(target_os = "macos") { "Giao việc (⌘3)" } else { "Giao việc (Ctrl+3)" }),
                 );
                 todo_resp.widget_info(|| {
                     egui::WidgetInfo::labeled(egui::Role::Button, true, tr(lang, "Công việc"))
@@ -294,7 +294,7 @@ pub fn draw(ui: &mut egui::Ui, state: &mut AppState, runtime: &RuntimeHandle) {
                     pal.nav_rail_active,
                     state.nav_tab == NavTab::Cloud,
                     10.0,
-                    tr(lang, "Cloud của tôi (Ctrl+4)"),
+                    tr(lang, if cfg!(target_os = "macos") { "Cloud của tôi (⌘4)" } else { "Cloud của tôi (Ctrl+4)" }),
                 );
                 cloud_resp.widget_info(|| {
                     egui::WidgetInfo::labeled(egui::Role::Button, true, tr(lang, "Cloud"))

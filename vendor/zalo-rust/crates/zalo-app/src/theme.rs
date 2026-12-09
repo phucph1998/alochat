@@ -124,7 +124,7 @@ pub const LIGHT_PALETTE: ZaloPalette = ZaloPalette {
     accent_blue_hover: Color32::from_rgb(0x00, 0x4C, 0xC0),
     primary_btn_bg: Color32::from_rgb(0x00, 0x68, 0xFF),
     border: Color32::from_rgb(0xD6, 0xDB, 0xE1),
-    control_border: Color32::from_rgb(0x94, 0xA3, 0xB8),
+    control_border: Color32::from_rgb(0x75, 0x85, 0x9C), // >=3.4:1 on input_bg (#F3F5F7), >=3.7:1 on card_bg (#FFFFFF)
     divider: Color32::from_rgb(0xE5, 0xE7, 0xEB),
     online_green: Color32::from_rgb(0x37, 0xB3, 0x61),
     online_text: Color32::from_rgb(0x15, 0x80, 0x3D),
@@ -172,7 +172,7 @@ pub const DARK_PALETTE: ZaloPalette = ZaloPalette {
     accent_blue_hover: Color32::from_rgb(0x33, 0x84, 0xFF),
     primary_btn_bg: Color32::from_rgb(0x00, 0x68, 0xFF),
     border: Color32::from_rgb(0x36, 0x3C, 0x45),
-    control_border: Color32::from_rgb(0x52, 0x5B, 0x68),
+    control_border: Color32::from_rgb(0x6E, 0x78, 0x87), // >=3.8:1 on input_bg (#16191D), >=3.1:1 on card_bg (#22262B)
     divider: Color32::from_rgb(0x2E, 0x34, 0x3D),
     online_green: Color32::from_rgb(0x37, 0xB3, 0x61),
     online_text: Color32::from_rgb(0x4A, 0xDE, 0x80),
@@ -766,7 +766,11 @@ pub fn apply_theme_full(
         ..Default::default()
     };
     style.spacing.item_spacing = egui::vec2(8.0, 8.0);
-    style.spacing.button_padding = egui::vec2(12.0, 8.0);
+    style.spacing.button_padding = egui::vec2(12.0, 7.0);
+    style.spacing.menu_margin = Margin::same(8);
+    style.spacing.menu_spacing = 4.0;
+    style.spacing.interact_size = egui::vec2(36.0, 28.0);
+    style.spacing.combo_height = 30.0;
     style.spacing.window_margin = Margin::same(16);
     style.spacing.scroll = egui::style::ScrollStyle {
         floating: true,

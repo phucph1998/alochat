@@ -1313,6 +1313,13 @@ fn draw_friend_card(
         )
         .on_hover_cursor(CursorIcon::PointingHand)
         .on_hover_text(tr(&lang, "Xem hồ sơ"));
+        av_resp.widget_info(|| {
+            egui::WidgetInfo::labeled(
+                egui::Role::Button,
+                true,
+                format!("{} — {name}", tr(&lang, "Xem hồ sơ")),
+            )
+        });
         let av_clicked = av_resp.clicked();
         let av_hovered = av_resp.hovered();
 
@@ -5752,15 +5759,19 @@ fn draw_cloud_content(
     });
 
     if !rendered_any {
-        empty_state(
-            ui,
-            pal,
-            if query.is_empty() {
-                tr(&lang, "Cloud của tôi chưa có nội dung lưu trữ")
-            } else {
-                tr(&lang, "Không tìm thấy nội dung phù hợp trong Cloud")
-            },
-        );
+        let empty_msg = if !query.is_empty() {
+            tr(&lang, "Không tìm thấy nội dung phù hợp trong Cloud")
+        } else {
+            match active_tab {
+                CloudWorkspaceTab::Media => tr(&lang, "Chưa có ảnh hoặc video trong Cloud"),
+                CloudWorkspaceTab::Files => tr(&lang, "Chưa có tệp trong Cloud"),
+                CloudWorkspaceTab::Links => tr(&lang, "Chưa có liên kết trong Cloud"),
+                CloudWorkspaceTab::Voice => tr(&lang, "Chưa có tin nhắn thoại trong Cloud"),
+                CloudWorkspaceTab::Notes => tr(&lang, "Chưa có ghi chú trong Cloud"),
+                CloudWorkspaceTab::All => tr(&lang, "Cloud của tôi chưa có nội dung lưu trữ"),
+            }
+        };
+        empty_state(ui, pal, empty_msg);
     }
 
     if active_tab != CloudWorkspaceTab::Notes {
@@ -6319,8 +6330,8 @@ pub fn draw_todo_workspace(ui: &mut egui::Ui, state: &mut AppState, runtime: &Ru
         runtime.send(UiCommand::LoadTodos(state.todo_filter));
     }
 
-    let form_expanded_id = ui.make_persistent_id("todo_create_form_expanded");
-    let form_expanded = ui
+    let form_expanded_id = egui::Id::unique("todo_create_form_expanded");
+    let mut form_expanded = ui
         .ctx()
         .data(|d| d.get_temp::<bool>(form_expanded_id).unwrap_or(false));
 
@@ -6328,11 +6339,9 @@ pub fn draw_todo_workspace(ui: &mut egui::Ui, state: &mut AppState, runtime: &Ru
         .frame(Frame::new().fill(pal.chat_bg))
         .show(ui, |ui| {
             ui.spacing_mut().item_spacing = Vec2::ZERO;
-            draw_todo_header(ui, state, runtime, &pal);
-
-            let expanded_now = ui
-                .ctx()
-                .data(|d| d.get_temp::<bool>(form_expanded_id).unwrap_or(form_expanded));
+            draw_todo_header(ui, state, runtime, &pal, &mut form_expanded);
+            ui.ctx()
+                .data_mut(|d| d.insert_temp(form_expanded_id, form_expanded));
 
             ScrollArea::vertical()
                 .id_salt("todo_workspace_scroll")
@@ -6341,7 +6350,7 @@ pub fn draw_todo_workspace(ui: &mut egui::Ui, state: &mut AppState, runtime: &Ru
                     Frame::new()
                         .inner_margin(Margin::symmetric(24, 16))
                         .show(ui, |ui| {
-                            if expanded_now {
+                            if form_expanded {
                                 draw_todo_create_form(ui, state, runtime, &pal);
                                 ui.add_space(16.0);
                             }
@@ -6356,6 +6365,7 @@ fn draw_todo_header(
     state: &mut AppState,
     runtime: &RuntimeHandle,
     pal: &ZaloPalette,
+    form_expanded: &mut bool,
 ) {
     let lang = state.settings.ui_language.clone();
     let header_resp = Frame::new()
@@ -6412,19 +6422,13 @@ fn draw_todo_header(
                     runtime.send(UiCommand::LoadTodos(state.todo_filter));
                 }
 
-                let form_expanded_id = ui.make_persistent_id("todo_create_form_expanded");
-                let mut form_expanded = ui
-                    .ctx()
-                    .data(|d| d.get_temp::<bool>(form_expanded_id).unwrap_or(false));
-                let toggle_label = if form_expanded {
+                let toggle_label = if *form_expanded {
                     tr(&lang, "Ẩn biểu mẫu")
                 } else {
                     tr(&lang, "+ Tạo công việc mới")
                 };
                 if primary_button(ui, pal, toggle_label).clicked() {
-                    form_expanded = !form_expanded;
-                    ui.ctx()
-                        .data_mut(|d| d.insert_temp(form_expanded_id, form_expanded));
+                    *form_expanded = !*form_expanded;
                 }
             });
         });

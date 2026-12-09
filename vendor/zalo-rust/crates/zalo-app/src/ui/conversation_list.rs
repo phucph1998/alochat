@@ -905,19 +905,25 @@ fn draw_message_sync(ui: &mut egui::Ui, state: &mut AppState, runtime: &RuntimeH
     let active=state.mobile_sync_progress.as_ref().is_some_and(|p|p.active());
     let connected=matches!(state.ws_status,WsConnectionStatus::Connected);
     let lang=state.settings.ui_language.clone();
-    Frame::new().fill(pal.sidebar_bg).inner_margin(Margin::symmetric(12,8)).show(ui,|ui|{
+    Frame::new().fill(pal.sidebar_bg).inner_margin(Margin::symmetric(12,10)).show(ui,|ui|{
         ui.horizontal(|ui|{
-            ui.label(theme::semibold(tr(&lang,"Đồng bộ tin nhắn"),12.5,pal.text_primary));
+            ui.label(theme::semibold(tr(&lang,"Đồng bộ tin nhắn"),13.0,pal.text_primary));
             ui.with_layout(Layout::right_to_left(Align::Center),|ui|{
                 let label=if active{tr(&lang,"Hủy")}else{tr(&lang,"Đồng bộ")};
-                let response=ui.add_enabled(active || connected,egui::Button::new(theme::semibold(label,12.0,pal.accent_blue)).small());
-                response.widget_info(||egui::WidgetInfo::labeled(egui::Role::Button,active || connected,if active{"Hủy đồng bộ tin nhắn"}else{"Đồng bộ tin nhắn từ điện thoại"}));
-                if response.on_hover_text(if connected{"Mở Zalo trên điện thoại để xác nhận chuyển lịch sử."}else{"Kết nối máy chủ trước khi đồng bộ."}).clicked(){
+                let btn = egui::Button::new(theme::semibold(label,12.5,if active { pal.danger_red } else { pal.accent_blue }))
+                    .min_size(Vec2::new(78.0, 28.0))
+                    .fill(pal.input_bg)
+                    .stroke(Stroke::new(1.0, pal.border))
+                    .corner_radius(CornerRadius::same(8));
+                let response=ui.add_enabled(active || connected,btn).on_hover_cursor(CursorIcon::PointingHand);
+                response.widget_info(||egui::WidgetInfo::labeled(egui::Role::Button,active || connected,if active{tr(&lang,"Hủy đồng bộ tin nhắn")}else{tr(&lang,"Đồng bộ tin nhắn từ điện thoại")}));
+                if response.on_hover_text(if connected{tr(&lang,"Mở Zalo trên điện thoại để xác nhận chuyển lịch sử.")}else{tr(&lang,"Kết nối máy chủ trước khi đồng bộ.")}).clicked(){
                     runtime.send(if active{UiCommand::CancelMobileMessageSync}else{UiCommand::RequestMobileMessageSync});
                 }
             });
         });
-        let detail=state.mobile_sync_progress.as_ref().map(|p|p.detail.as_str()).unwrap_or("Khôi phục lịch sử từ Zalo trên điện thoại.");
+        ui.add_space(4.0);
+        let detail=state.mobile_sync_progress.as_ref().map(|p|p.detail.as_str()).unwrap_or_else(||tr(&lang,"Khôi phục lịch sử từ Zalo trên điện thoại."));
         let color=if state.mobile_sync_progress.as_ref().is_some_and(|p|p.phase==SyncPhase::Failed){pal.danger_red}else{pal.text_secondary};
         ui.add(Label::new(theme::regular(detail,11.5,color)).wrap());
     });

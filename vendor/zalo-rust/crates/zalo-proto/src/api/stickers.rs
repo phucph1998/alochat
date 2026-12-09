@@ -80,6 +80,7 @@ impl ZaloClient {
         let params = serde_json::json!({
             "offset": offset,
             "limit": limit,
+            "imei": self.imei(),
         });
         let val = self.get_encrypted_value(&url_str, &params, &[]).await?;
         parse_giphy_categories_list(val)
@@ -98,6 +99,7 @@ impl ZaloClient {
             "cateId": cate_id,
             "offset": offset,
             "limit": limit,
+            "imei": self.imei(),
         });
         let val = self.get_encrypted_value(&url_str, &params, &[]).await?;
         parse_gif_list(val)
@@ -119,6 +121,7 @@ impl ZaloClient {
             "keyword": keyword,
             "offset": offset,
             "limit": limit,
+            "imei": self.imei(),
         });
         let val = self.get_encrypted_value(&url_str, &params, &[]).await?;
         parse_gif_list(val)
@@ -431,12 +434,19 @@ fn parse_gif_list(mut val: serde_json::Value) -> Result<Vec<GifItem>> {
     if val.is_null() {
         return Ok(Vec::new());
     }
-    let arr_val = if val.is_array() {
-        val
-    } else if let Some(inner) = val
+    let root = val
+        .get("data")
+        .filter(|v| v.is_object() || v.is_array())
+        .cloned()
+        .unwrap_or(val);
+    let arr_val = if root.is_array() {
+        root
+    } else if let Some(inner) = root
         .get("gifs")
-        .or_else(|| val.get("items"))
-        .or_else(|| val.get("data"))
+        .or_else(|| root.get("items"))
+        .or_else(|| root.get("list"))
+        .or_else(|| root.get("results"))
+        .or_else(|| root.get("data"))
         .cloned()
     {
         inner
@@ -492,13 +502,19 @@ fn parse_giphy_categories_list(mut val: serde_json::Value) -> Result<Vec<GiphyCa
     if val.is_null() {
         return Ok(Vec::new());
     }
-    let arr_val = if val.is_array() {
-        val
-    } else if let Some(inner) = val
+    let root = val
+        .get("data")
+        .filter(|v| v.is_object() || v.is_array())
+        .cloned()
+        .unwrap_or(val);
+    let arr_val = if root.is_array() {
+        root
+    } else if let Some(inner) = root
         .get("cates")
-        .or_else(|| val.get("categories"))
-        .or_else(|| val.get("items"))
-        .or_else(|| val.get("data"))
+        .or_else(|| root.get("categories"))
+        .or_else(|| root.get("items"))
+        .or_else(|| root.get("list"))
+        .or_else(|| root.get("data"))
         .cloned()
     {
         inner

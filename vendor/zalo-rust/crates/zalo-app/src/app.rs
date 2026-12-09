@@ -6866,7 +6866,7 @@ impl eframe::App for ZaloApp {
             for thread in popout_threads {
                 let map_key = AppState::thread_map_key(&thread.thread_id, thread.thread_type);
                 let viewport_id = egui::ViewportId::from_hash_of(("popout_thread", &map_key));
-                let pop_title = format!("{} - Zalo", popout_thread_title(&self.state, &thread));
+                let pop_title = format!("{} - AloChat", popout_thread_title(&self.state, &thread));
                 let is_popout_top = self.state.popout_always_on_top.contains(&thread);
                 let is_popout_protected =
                     !self.state.app_lock.locked && is_thread_capture_protected(&self.state, &thread);

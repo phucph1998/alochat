@@ -2571,16 +2571,55 @@ pub mod media_win {
         pub rgba: Vec<u8>,
     }
 
+    #[cfg(target_os = "macos")]
     pub fn capture_virtual_screen_rgba() -> Result<CapturedScreen, String> {
-        Err("Chụp màn hình chỉ hỗ trợ trên Windows.".to_string())
+        let tmp_path = std::env::temp_dir().join(format!(
+            "alochat-screencap-{}-{}.png",
+            std::process::id(),
+            chrono::Utc::now().timestamp_millis()
+        ));
+        let status = std::process::Command::new("/usr/sbin/screencapture")
+            .args(["-x", "-t", "png"])
+            .arg(&tmp_path)
+            .status()
+            .map_err(|e| format!("Không thể chạy screencapture: {e}"))?;
+        if !status.success() {
+            let _ = std::fs::remove_file(&tmp_path);
+            return Err("Không chụp được màn hình. Hãy kiểm tra quyền Screen Recording trong System Settings → Privacy & Security.".to_string());
+        }
+        let png_bytes = std::fs::read(&tmp_path)
+            .map_err(|e| format!("Không đọc được ảnh chụp màn hình: {e}"))?;
+        let _ = std::fs::remove_file(&tmp_path);
+        let img = image::load_from_memory(&png_bytes)
+            .map_err(|e| format!("Không giải mã được ảnh chụp màn hình: {e}"))?;
+        let rgba = img.to_rgba8();
+        let width = rgba.width();
+        let height = rgba.height();
+        Ok(CapturedScreen {
+            width,
+            height,
+            origin_x: 0,
+            origin_y: 0,
+            rgba: rgba.into_raw(),
+        })
     }
 
-    pub fn crop_rgba(_screen: &CapturedScreen, _x: u32, _y: u32, _w: u32, _h: u32) -> Option<Vec<u8>> {
-        None
+    #[cfg(not(target_os = "macos"))]
+    pub fn capture_virtual_screen_rgba() -> Result<CapturedScreen, String> {
+        Err("Chụp màn hình chỉ hỗ trợ trên Windows và macOS.".to_string())
     }
 
-    pub fn encode_rgba_to_png(_rgba: &[u8], _w: u32, _h: u32) -> Result<Vec<u8>, String> {
-        Err("Mã hóa ảnh chụp chỉ hỗ trợ trên Windows.".to_string())
+    pub fn crop_rgba(screen: &CapturedScreen, x: u32, y: u32, w: u32, h: u32) -> Option<Vec<u8>> {
+        crate::state::crop_rgba_bytes(&screen.rgba, screen.width, screen.height, x, y, w, h)
+    }
+
+    pub fn encode_rgba_to_png(rgba: &[u8], w: u32, h: u32) -> Result<Vec<u8>, String> {
+        use image::ImageEncoder as _;
+        let mut out = Vec::new();
+        let enc = image::codecs::png::PngEncoder::new(&mut out);
+        enc.write_image(rgba, w, h, image::ExtendedColorType::Rgba8)
+            .map_err(|e| format!("Không mã hóa được ảnh PNG: {e}"))?;
+        Ok(out)
     }
 
     #[derive(Debug, Clone)]
@@ -2667,32 +2706,38 @@ pub mod media_win {
     }
 
     #[cfg(target_os = "macos")]
+    fn encode_rgba_to_jpeg(rgba: &[u8], width: u32, height: u32) -> Option<Vec<u8>> {
+        let img = image::RgbaImage::from_raw(width, height, rgba.to_vec())?;
+        let rgb = image::DynamicImage::ImageRgba8(img).into_rgb8();
+        let mut out = Vec::new();
+        let mut enc = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 85);
+        enc.encode(
+            rgb.as_raw(),
+            width,
+            height,
+            image::ExtendedColorType::Rgb8,
+        )
+        .ok()?;
+        Some(out)
+    }
+
+    #[cfg(target_os = "macos")]
     pub fn extract_video_metadata_and_thumb(path: &Path) -> Result<VideoProbe, String> {
         let mut dec = VideoPlayerDecoder::open(path)?;
         let duration_ms = dec.duration_ms();
         let mut width = dec.width();
         let mut height = dec.height();
-        let thumb_jpeg = if let Some(frame) = dec.read_next_frame().ok().flatten() {
+        let mut thumb_jpeg = if let Some(frame) = dec.read_next_frame().ok().flatten() {
             width = frame.width;
             height = frame.height;
-            let mut out = Vec::new();
-            let mut enc = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 85);
-            if enc
-                .encode(
-                    &frame.rgba,
-                    frame.width,
-                    frame.height,
-                    image::ExtendedColorType::Rgba8,
-                )
-                .is_ok()
-            {
-                out
-            } else {
-                Vec::new()
-            }
+            encode_rgba_to_jpeg(&frame.rgba, frame.width, frame.height).unwrap_or_default()
         } else {
             Vec::new()
         };
+        if thumb_jpeg.is_empty() {
+            let fallback_rgba = vec![24u8; 16 * 16 * 4];
+            thumb_jpeg = encode_rgba_to_jpeg(&fallback_rgba, 16, 16).unwrap_or_default();
+        }
         Ok(VideoProbe {
             duration_ms,
             width,

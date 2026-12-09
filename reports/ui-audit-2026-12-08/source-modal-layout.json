@@ -1,0 +1,2596 @@
+[
+  {
+    "fn": "draw_profile_modal",
+    "line": 1189,
+    "layout": [
+      [
+        1251,
+        "ui.set_min_width(320.0_f32.min(max_w));"
+      ],
+      [
+        1252,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        1259,
+        "ScrollArea::vertical()"
+      ],
+      [
+        1261,
+        ".max_height(max_body_h)"
+      ],
+      [
+        1282,
+        "ui.label(theme::semibold(&display_name, 16.0, pal.text_primary));"
+      ],
+      [
+        1291,
+        "ui.label("
+      ],
+      [
+        1317,
+        "ui.label("
+      ],
+      [
+        1329,
+        "ui.label("
+      ],
+      [
+        1340,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_add_friend_modal",
+    "line": 1407,
+    "layout": [
+      [
+        1429,
+        "ui.set_min_width(360.0_f32.min(max_w));"
+      ],
+      [
+        1430,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        1441,
+        ".hint_text(tr(&lang, \"Nhập số điện thoại...\"))"
+      ],
+      [
+        1468,
+        "ui.label(RichText::new(tr(&lang, \"Đang tìm kiếm...\")).color(pal.text_secondary));"
+      ],
+      [
+        1511,
+        "ui.label(theme::semibold(&name, 15.0, pal.text_primary));"
+      ],
+      [
+        1521,
+        "ui.label("
+      ],
+      [
+        1533,
+        "ui.label("
+      ],
+      [
+        1542,
+        ".hint_text(tr(&lang, \"Xin chào, kết bạn với mình nhé!\")),"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_create_group_modal",
+    "line": 1684,
+    "layout": [
+      [
+        1708,
+        "ui.set_min_width(390.0_f32.min(max_w));"
+      ],
+      [
+        1709,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        1762,
+        ".hint_text(tr(&lang, \"Nhập tên nhóm...\"))"
+      ],
+      [
+        1768,
+        ".hint_text(tr(&lang, \"Tìm bạn bè theo tên, tên gợi nhớ hoặc SĐT...\"))"
+      ],
+      [
+        1775,
+        "ui.label("
+      ],
+      [
+        1786,
+        "ui.label("
+      ],
+      [
+        1795,
+        "ScrollArea::vertical()"
+      ],
+      [
+        1797,
+        ".max_height((max_body_h - 140.0).clamp(140.0, 240.0))"
+      ],
+      [
+        1801,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_add_group_members_modal",
+    "line": 1870,
+    "layout": [
+      [
+        1908,
+        "ui.set_min_width(380.0_f32.min(max_w));"
+      ],
+      [
+        1909,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        1918,
+        ".hint_text(tr(&lang, \"Tìm bạn bè...\"))"
+      ],
+      [
+        1923,
+        "ui.label("
+      ],
+      [
+        1935,
+        "ScrollArea::vertical()"
+      ],
+      [
+        1937,
+        ".max_height((max_body_h - 110.0).clamp(140.0, 250.0))"
+      ],
+      [
+        1941,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_rename_group_modal",
+    "line": 2121,
+    "layout": [
+      [
+        2135,
+        "ui.set_min_width(340.0_f32.min(max_w));"
+      ],
+      [
+        2136,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        2145,
+        ".hint_text(tr(lang, \"Nhập tên nhóm mới...\"))"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_forward_modal",
+    "line": 2250,
+    "layout": [
+      [
+        2393,
+        "ui.set_min_width(400.0_f32.min(max_w));"
+      ],
+      [
+        2394,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        2407,
+        "ui.set_min_width(ui.available_width());"
+      ],
+      [
+        2455,
+        "ui.label("
+      ],
+      [
+        2509,
+        ".hint_text(tr(&lang, \"Tìm cuộc trò chuyện hoặc bạn bè...\"))"
+      ],
+      [
+        2513,
+        "ui.label("
+      ],
+      [
+        2538,
+        "ui.label("
+      ],
+      [
+        2579,
+        "ScrollArea::vertical()"
+      ],
+      [
+        2581,
+        ".max_height(240.0)"
+      ],
+      [
+        2585,
+        "ui.label("
+      ],
+      [
+        2616,
+        "ui.label("
+      ],
+      [
+        2638,
+        ".hint_text(tr(&lang, \"Nhập lời nhắn kèm theo (không bắt buộc)...\"))"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_image_lightbox_modal",
+    "line": 2840,
+    "layout": [
+      [
+        3087,
+        "ui.set_min_width(view_w);"
+      ],
+      [
+        3088,
+        "ui.set_max_width(view_w + 16.0);"
+      ],
+      [
+        3133,
+        "ui.label("
+      ],
+      [
+        3168,
+        "ui.label("
+      ],
+      [
+        3630,
+        "ui.label("
+      ],
+      [
+        3665,
+        "ui.label(RichText::new(tr(&lang, \"Đang tải ảnh...\")).color(Color32::WHITE));"
+      ],
+      [
+        3748,
+        "ScrollArea::horizontal()"
+      ],
+      [
+        3750,
+        ".max_height(58.0)"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_settings_modal",
+    "line": 4023,
+    "layout": [
+      [
+        4100,
+        "ui.set_min_width(300.0_f32.min(max_w));"
+      ],
+      [
+        4101,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        4118,
+        "ScrollArea::vertical()"
+      ],
+      [
+        4120,
+        ".max_height(max_body_h)"
+      ],
+      [
+        4200,
+        "ScrollArea::vertical()"
+      ],
+      [
+        4202,
+        ".max_height(max_body_h)"
+      ],
+      [
+        4206,
+        "ui.label(theme::semibold("
+      ],
+      [
+        4286,
+        "ui.label(theme::semibold("
+      ],
+      [
+        4311,
+        "ui.label(theme::semibold("
+      ],
+      [
+        4338,
+        "ui.label(theme::semibold("
+      ],
+      [
+        4345,
+        "ui.label("
+      ],
+      [
+        4388,
+        "ui.label(theme::semibold("
+      ],
+      [
+        4435,
+        ".hint_text(tr(&lang, \"http://127.0.0.1:8080 hoặc để trống\")),"
+      ],
+      [
+        4476,
+        "ui.label(theme::semibold("
+      ],
+      [
+        4482,
+        "ui.label("
+      ],
+      [
+        4492,
+        "ui.label("
+      ],
+      [
+        4500,
+        ".hint_text(\"owner/repo\")"
+      ],
+      [
+        4557,
+        "ui.label("
+      ],
+      [
+        4576,
+        "ui.label(label);"
+      ],
+      [
+        4592,
+        "ui.label(format!(\"Không gửi được thông báo (mã {code}). Hãy kiểm tra quyền macOS.\"));"
+      ],
+      [
+        4594,
+        "ui.label(\"Thông báo tin mới hoạt động khi AloChat còn chạy.\");"
+      ],
+      [
+        4597,
+        "ui.label(theme::semibold("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_user_profile_modal",
+    "line": 7682,
+    "layout": [
+      [
+        7790,
+        "ui.set_min_width(370.0_f32.min(max_w));"
+      ],
+      [
+        7791,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        7798,
+        "ScrollArea::vertical()"
+      ],
+      [
+        7800,
+        ".max_height(max_body_h)"
+      ],
+      [
+        7843,
+        "ui.label(theme::semibold(&display_name, 16.5, pal.text_primary));"
+      ],
+      [
+        7874,
+        "ui.label("
+      ],
+      [
+        7882,
+        "ui.label("
+      ],
+      [
+        7970,
+        "ui.label(theme::semibold("
+      ],
+      [
+        8113,
+        ".hint_text(tr(&lang, \"Tìm hội thoại để chia sẻ...\"))"
+      ],
+      [
+        8127,
+        "ScrollArea::vertical()"
+      ],
+      [
+        8129,
+        ".max_height(220.0)"
+      ],
+      [
+        8132,
+        "ui.label("
+      ],
+      [
+        8442,
+        "ui.label(theme::semibold("
+      ],
+      [
+        8501,
+        "ui.label("
+      ],
+      [
+        8580,
+        "ui.label("
+      ],
+      [
+        8597,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_create_poll_modal",
+    "line": 8631,
+    "layout": [
+      [
+        8682,
+        "ui.set_min_width(340.0_f32.min(max_w));"
+      ],
+      [
+        8683,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        8690,
+        "ScrollArea::vertical()"
+      ],
+      [
+        8692,
+        ".max_height(max_body_h)"
+      ],
+      [
+        8697,
+        "ui.label("
+      ],
+      [
+        8703,
+        "ui.label("
+      ],
+      [
+        8718,
+        ".hint_text(tr(lang, \"Đặt câu hỏi bình chọn...\"))"
+      ],
+      [
+        8726,
+        "ui.label("
+      ],
+      [
+        8742,
+        ".hint_text(format!(\"{} {}\", tr(lang, \"Lựa chọn\"), idx + 1))"
+      ],
+      [
+        8749,
+        "ui.label("
+      ],
+      [
+        8809,
+        "ui.label("
+      ],
+      [
+        8836,
+        "ui.label("
+      ],
+      [
+        8844,
+        "TextEdit::singleline(&mut custom_date).hint_text(\"DD/MM/YYYY\"),"
+      ],
+      [
+        8850,
+        "ui.label("
+      ],
+      [
+        8858,
+        "TextEdit::singleline(&mut custom_time).hint_text(\"HH:MM\"),"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_confirm_modal",
+    "line": 8969,
+    "layout": [
+      [
+        9121,
+        "ui.set_min_width(300.0_f32.min(max_w));"
+      ],
+      [
+        9122,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        9452,
+        "ui.label(theme::semibold(text, 11.5, pal.accent_blue));"
+      ],
+      [
+        9463,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_edit_self_profile_modal",
+    "line": 9581,
+    "layout": [
+      [
+        9646,
+        "ui.set_min_width(380.0_f32.min(max_w));"
+      ],
+      [
+        9647,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        9654,
+        "ScrollArea::vertical()"
+      ],
+      [
+        9656,
+        ".max_height(max_body_h)"
+      ],
+      [
+        9731,
+        "ui.label("
+      ],
+      [
+        9745,
+        "ui.label("
+      ],
+      [
+        9753,
+        ".hint_text(tr(&lang, \"Nhập tên hiển thị...\"))"
+      ],
+      [
+        9758,
+        "ui.label("
+      ],
+      [
+        9780,
+        "ui.label("
+      ],
+      [
+        9789,
+        ".hint_text(tr(&lang, \"Ví dụ: 15/08/1998\"))"
+      ],
+      [
+        9798,
+        "ui.label("
+      ],
+      [
+        9806,
+        ".hint_text(tr(&lang, \"Nhập tiểu sử hoặc lời giới thiệu...\"))"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_label_manager_modal",
+    "line": 9925,
+    "layout": [
+      [
+        9946,
+        "ui.set_min_width(400.0_f32.min(max_w));"
+      ],
+      [
+        9947,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        9959,
+        "ScrollArea::vertical()"
+      ],
+      [
+        9961,
+        ".max_height((max_body_h - 150.0).clamp(130.0, 210.0))"
+      ],
+      [
+        9965,
+        "ui.label("
+      ],
+      [
+        9991,
+        "ui.label(theme::semibold(display, 13.0, pal.text_primary));"
+      ],
+      [
+        10183,
+        "ui.label(theme::semibold(form_title, 13.5, pal.text_primary));"
+      ],
+      [
+        10189,
+        ".hint_text(tr(&lang, \"Biểu tượng\"))"
+      ],
+      [
+        10194,
+        ".hint_text(tr(&lang, \"Tên thẻ phân loại...\"))"
+      ],
+      [
+        10201,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_group_management_modal",
+    "line": 10366,
+    "layout": [
+      [
+        10455,
+        "ui.set_min_width(560.0_f32.min(max_w));"
+      ],
+      [
+        10456,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        10527,
+        "ScrollArea::vertical()"
+      ],
+      [
+        10529,
+        ".max_height((max_body_h - 60.0).clamp(180.0, 400.0))"
+      ],
+      [
+        10560,
+        "ui.label(theme::semibold(&group.name, 14.5, pal.text_primary));"
+      ],
+      [
+        10621,
+        "ui.label(theme::semibold("
+      ],
+      [
+        10630,
+        ".hint_text(tr(&lang, \"Nhập mô tả nhóm...\"))"
+      ],
+      [
+        10703,
+        "ui.label(theme::semibold("
+      ],
+      [
+        10710,
+        "ui.label("
+      ],
+      [
+        10770,
+        "ui.label("
+      ],
+      [
+        10795,
+        "ui.label(theme::semibold("
+      ],
+      [
+        10801,
+        "ui.label("
+      ],
+      [
+        10886,
+        "ui.label("
+      ],
+      [
+        10979,
+        "ui.label(theme::semibold("
+      ],
+      [
+        10985,
+        "ui.label("
+      ],
+      [
+        10993,
+        "ui.label("
+      ],
+      [
+        11005,
+        "ui.label("
+      ],
+      [
+        11036,
+        "ui.label(theme::semibold("
+      ],
+      [
+        11056,
+        "ui.label("
+      ],
+      [
+        11070,
+        "ui.label("
+      ],
+      [
+        11082,
+        "ui.label("
+      ],
+      [
+        11153,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_join_group_by_link_modal",
+    "line": 11853,
+    "layout": [
+      [
+        11878,
+        "ui.set_min_width(380.0_f32.min(max_w));"
+      ],
+      [
+        11879,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        11891,
+        ".hint_text(tr(&lang, \"Dán liên kết mời nhóm (https://zalo.me/g/...)\"))"
+      ],
+      [
+        11916,
+        "ui.label("
+      ],
+      [
+        11960,
+        "ui.label(theme::semibold(&gname, 14.5, pal.text_primary));"
+      ],
+      [
+        11962,
+        "ui.label("
+      ],
+      [
+        12005,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_create_board_item_modal",
+    "line": 12029,
+    "layout": [
+      [
+        12077,
+        "ui.set_min_width(380.0_f32.min(max_w));"
+      ],
+      [
+        12078,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        12085,
+        "ScrollArea::vertical()"
+      ],
+      [
+        12087,
+        ".max_height(max_body_h)"
+      ],
+      [
+        12106,
+        "ui.label("
+      ],
+      [
+        12157,
+        ".hint_text(if *is_reminder {"
+      ],
+      [
+        12168,
+        "ui.label("
+      ],
+      [
+        12197,
+        "ui.label("
+      ],
+      [
+        12205,
+        "TextEdit::singleline(date_str).hint_text(\"DD/MM/YYYY\"),"
+      ],
+      [
+        12212,
+        "ui.label("
+      ],
+      [
+        12220,
+        "TextEdit::singleline(time_str).hint_text(\"HH:MM\"),"
+      ],
+      [
+        12241,
+        "ui.label("
+      ],
+      [
+        12394,
+        "ui.label("
+      ],
+      [
+        12419,
+        "ui.label("
+      ],
+      [
+        12427,
+        "TextEdit::singleline(due_date_str).hint_text(\"DD/MM/YYYY\"),"
+      ],
+      [
+        12433,
+        "ui.label("
+      ],
+      [
+        12441,
+        "TextEdit::singleline(due_time_str).hint_text(\"HH:MM\"),"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_edit_todo_modal",
+    "line": 12465,
+    "layout": [
+      [
+        12508,
+        "ui.set_min_width(400.0_f32.min(max_w));"
+      ],
+      [
+        12509,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        12516,
+        "ScrollArea::vertical()"
+      ],
+      [
+        12518,
+        ".max_height(max_body_h)"
+      ],
+      [
+        12523,
+        ".hint_text(tr(&lang, \"Nhập nội dung công việc...\"))"
+      ],
+      [
+        12529,
+        ".hint_text(tr(&lang, \"Mô tả chi tiết (không bắt buộc)\"))"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_create_todo_from_msg_modal",
+    "line": 12625,
+    "layout": [
+      [
+        12672,
+        "ui.set_min_width(400.0_f32.min(max_w));"
+      ],
+      [
+        12673,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        12685,
+        "ScrollArea::vertical()"
+      ],
+      [
+        12687,
+        ".max_height(max_body_h)"
+      ],
+      [
+        12698,
+        "ui.label("
+      ],
+      [
+        12719,
+        ".hint_text(tr(&lang, \"Nhập nội dung công việc...\"))"
+      ],
+      [
+        12725,
+        ".hint_text(tr(&lang, \"Mô tả chi tiết (không bắt buộc)\"))"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_media_gallery_modal",
+    "line": 12828,
+    "layout": [
+      [
+        12874,
+        "ui.set_min_width(600.0_f32.min(max_w));"
+      ],
+      [
+        12875,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        12941,
+        "ScrollArea::vertical()"
+      ],
+      [
+        12943,
+        ".max_height((max_body_h - 60.0).clamp(180.0, 420.0))"
+      ],
+      [
+        12948,
+        "ui.label("
+      ],
+      [
+        13223,
+        "ui.label("
+      ],
+      [
+        13267,
+        "ui.label("
+      ],
+      [
+        13358,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_hidden_pin_setup_modal",
+    "line": 13513,
+    "layout": [
+      [
+        13550,
+        "ui.set_min_width(340.0_f32.min(max_w));"
+      ],
+      [
+        13551,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        13557,
+        "ui.label("
+      ],
+      [
+        13575,
+        "ui.label("
+      ],
+      [
+        13605,
+        "ui.label("
+      ],
+      [
+        13624,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_hidden_unlock_modal",
+    "line": 13696,
+    "layout": [
+      [
+        13712,
+        "ui.set_min_width(330.0_f32.min(max_w));"
+      ],
+      [
+        13713,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        13719,
+        "ui.label("
+      ],
+      [
+        13733,
+        ".hint_text(\"••••\")"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_alias_edit_modal",
+    "line": 13794,
+    "layout": [
+      [
+        13813,
+        "ui.set_min_width(340.0_f32.min(max_w));"
+      ],
+      [
+        13814,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        13820,
+        "ui.label("
+      ],
+      [
+        13829,
+        ".hint_text(tr(lang, \"Nhập tên gợi nhớ (để trống để dùng tên gốc)...\"))"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_reaction_details_modal",
+    "line": 13873,
+    "layout": [
+      [
+        13932,
+        "ui.set_min_width(360.0_f32.min(max_w));"
+      ],
+      [
+        13933,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        14003,
+        "ui.label("
+      ],
+      [
+        14014,
+        "ScrollArea::vertical()"
+      ],
+      [
+        14016,
+        ".max_height(260.0)"
+      ],
+      [
+        14020,
+        "ui.label("
+      ],
+      [
+        14107,
+        "ui.label("
+      ],
+      [
+        14112,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_screenshot_crop_modal",
+    "line": 14302,
+    "layout": [
+      [
+        14409,
+        "ui.set_min_width(view_w.max(460.0).min(max_w));"
+      ],
+      [
+        14531,
+        "ui.label("
+      ],
+      [
+        14538,
+        ".hint_text(tr(&lang, \"Nhập chữ rồi nhấn lên vị trí muốn đặt...\"))"
+      ],
+      [
+        14553,
+        "ui.label("
+      ],
+      [
+        15026,
+        "if resp.should_close() || ui.input(|i| i.key_pressed(Key::Escape)) {"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_starred_messages_modal",
+    "line": 15103,
+    "layout": [
+      [
+        15207,
+        "ui.set_min_width(520.0_f32.min(max_w));"
+      ],
+      [
+        15208,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        15273,
+        ".hint_text(tr("
+      ],
+      [
+        15295,
+        "ScrollArea::vertical()"
+      ],
+      [
+        15297,
+        ".max_height((max_body_h - 86.0).clamp(180.0, 410.0))"
+      ],
+      [
+        15304,
+        "ui.label("
+      ],
+      [
+        15324,
+        "ui.label("
+      ],
+      [
+        15345,
+        "ui.label(theme::semibold("
+      ],
+      [
+        15350,
+        "ui.label("
+      ],
+      [
+        15358,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_video_player_modal",
+    "line": 15657,
+    "layout": [
+      [
+        15887,
+        "ui.set_min_width(stage_w);"
+      ],
+      [
+        15888,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        16185,
+        "ui.label("
+      ],
+      [
+        16320,
+        "ui.label("
+      ],
+      [
+        16566,
+        "if resp.should_close() || ui.input(|i| i.key_pressed(Key::Escape)) {"
+      ],
+      [
+        16660,
+        "job.wrap.max_width = wrap_width;"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_document_preview_modal",
+    "line": 16699,
+    "layout": [
+      [
+        16757,
+        "ui.set_min_width(if is_pdf { 560.0_f32 } else { 520.0_f32 }.min(max_w));"
+      ],
+      [
+        16758,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        16765,
+        "ui.label("
+      ],
+      [
+        16774,
+        "ui.label("
+      ],
+      [
+        16822,
+        "ui.label(theme::semibold(&page_txt, 12.5, pal.text_primary));"
+      ],
+      [
+        16839,
+        ".hint_text(tr(&lang, \"Trang\")),"
+      ],
+      [
+        16943,
+        "ScrollArea::both()"
+      ],
+      [
+        16945,
+        ".max_height(scroll_h)"
+      ],
+      [
+        17002,
+        "let page_hdr_resp = ui.label("
+      ],
+      [
+        17096,
+        "ui.label("
+      ],
+      [
+        17123,
+        "ui.label("
+      ],
+      [
+        17180,
+        ".hint_text(tr(&lang, \"Tìm kiếm nội dung trong tài liệu...\")),"
+      ],
+      [
+        17207,
+        "ui.label("
+      ],
+      [
+        17213,
+        "ui.label("
+      ],
+      [
+        17232,
+        "ScrollArea::vertical()"
+      ],
+      [
+        17234,
+        ".max_height((max_body_h - 80.0).clamp(180.0, 440.0))"
+      ],
+      [
+        17238,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_poll_voters_modal",
+    "line": 17411,
+    "layout": [
+      [
+        17445,
+        "ui.set_min_width(360.0_f32.min(max_w));"
+      ],
+      [
+        17446,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        17489,
+        "ui.label("
+      ],
+      [
+        17500,
+        "ScrollArea::vertical()"
+      ],
+      [
+        17502,
+        ".max_height((max_body_h - 60.0).clamp(160.0, 420.0))"
+      ],
+      [
+        17524,
+        "ui.label("
+      ],
+      [
+        17538,
+        "ui.label("
+      ],
+      [
+        17547,
+        "ui.label("
+      ],
+      [
+        17556,
+        "ui.label("
+      ],
+      [
+        17609,
+        "ui.label("
+      ],
+      [
+        17626,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_sticker_store_modal",
+    "line": 17669,
+    "layout": [
+      [
+        17693,
+        "ui.set_min_width(480.0_f32.min(max_w));"
+      ],
+      [
+        17694,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        17751,
+        ".hint_text(tr(&lang, \"Tìm bộ sticker...\")),"
+      ],
+      [
+        17767,
+        "ScrollArea::vertical()"
+      ],
+      [
+        17769,
+        ".max_height((max_body_h - 48.0).clamp(180.0, 430.0))"
+      ],
+      [
+        17775,
+        "ui.label("
+      ],
+      [
+        17900,
+        "ui.label("
+      ],
+      [
+        17961,
+        "ui.label(theme::semibold(&name, 13.5, pal.text_primary));"
+      ],
+      [
+        18045,
+        "ui.label("
+      ],
+      [
+        18055,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_pending_image_edit_modal",
+    "line": 18250,
+    "layout": [
+      [
+        18404,
+        "ui.set_min_width(init_view_w.max(480.0).min(max_w));"
+      ],
+      [
+        18405,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        18579,
+        "ui.label("
+      ],
+      [
+        18586,
+        ".hint_text(tr(&lang, \"Nhập chữ rồi nhấp vào ảnh để đặt...\"))"
+      ],
+      [
+        18890,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_avatar_history_modal",
+    "line": 19062,
+    "layout": [
+      [
+        19078,
+        "ui.set_min_width(440.0_f32.min(max_w));"
+      ],
+      [
+        19079,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        19099,
+        "ScrollArea::vertical()"
+      ],
+      [
+        19101,
+        ".max_height((max_body_h - 48.0).clamp(180.0, 420.0))"
+      ],
+      [
+        19106,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_report_abuse_modal",
+    "line": 19231,
+    "layout": [
+      [
+        19259,
+        "ui.set_min_width(360.0_f32.min(max_w));"
+      ],
+      [
+        19260,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        19272,
+        "ScrollArea::vertical()"
+      ],
+      [
+        19274,
+        ".max_height(max_body_h)"
+      ],
+      [
+        19277,
+        "ui.label("
+      ],
+      [
+        19300,
+        "ui.label("
+      ],
+      [
+        19308,
+        ".hint_text(tr(&lang, \"Nhập nội dung mô tả thêm...\"))"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_todo_detail_modal",
+    "line": 19352,
+    "layout": [
+      [
+        19436,
+        "ui.set_min_width(420.0_f32.min(max_w));"
+      ],
+      [
+        19437,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        19445,
+        "ScrollArea::vertical()"
+      ],
+      [
+        19447,
+        ".max_height((max_body_h - 44.0).clamp(180.0, 420.0))"
+      ],
+      [
+        19451,
+        "ui.label("
+      ],
+      [
+        19460,
+        ".hint_text(tr(&lang, \"Nhập tiêu đề công việc...\"))"
+      ],
+      [
+        19468,
+        "ui.label("
+      ],
+      [
+        19476,
+        ".hint_text(tr(&lang, \"Nhập mô tả chi tiết (không bắt buộc)...\"))"
+      ],
+      [
+        19481,
+        "ui.label("
+      ],
+      [
+        19510,
+        "ui.label("
+      ],
+      [
+        19518,
+        "TextEdit::singleline(&mut edit_date).hint_text(\"DD/MM/YYYY\"),"
+      ],
+      [
+        19524,
+        "ui.label("
+      ],
+      [
+        19532,
+        "TextEdit::singleline(&mut edit_time).hint_text(\"HH:MM\"),"
+      ],
+      [
+        19754,
+        "ui.label(theme::semibold("
+      ],
+      [
+        19762,
+        "ui.label("
+      ],
+      [
+        19781,
+        "ui.label(theme::semibold(author, 12.0, pal.text_primary));"
+      ],
+      [
+        19783,
+        "ui.label("
+      ],
+      [
+        19810,
+        ".hint_text(tr(&lang, \"Nhập bình luận...\"))"
+      ],
+      [
+        19835,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_auto_reply_manager_modal",
+    "line": 19938,
+    "layout": [
+      [
+        19991,
+        "ui.set_min_width(460.0_f32.min(max_w));"
+      ],
+      [
+        19992,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        19999,
+        "ScrollArea::vertical()"
+      ],
+      [
+        20001,
+        ".max_height((max_body_h - 44.0).clamp(180.0, 440.0))"
+      ],
+      [
+        20006,
+        "ui.label("
+      ],
+      [
+        20050,
+        "ui.label("
+      ],
+      [
+        20121,
+        "ui.label(theme::semibold("
+      ],
+      [
+        20133,
+        ".hint_text(tr(&lang, \"Nhập nội dung trả lời tự động...\"))"
+      ],
+      [
+        20140,
+        "ui.label("
+      ],
+      [
+        20148,
+        ".hint_text(\"08:00\"),"
+      ],
+      [
+        20150,
+        "ui.label("
+      ],
+      [
+        20158,
+        ".hint_text(\"22:00\"),"
+      ],
+      [
+        20165,
+        "ui.label("
+      ],
+      [
+        20200,
+        "ui.label("
+      ],
+      [
+        20223,
+        ".hint_text(tr(&lang, \"Tìm liên hệ theo tên...\"))"
+      ],
+      [
+        20229,
+        "ScrollArea::vertical()"
+      ],
+      [
+        20231,
+        ".max_height(130.0)"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_linked_devices_modal",
+    "line": 20413,
+    "layout": [
+      [
+        20427,
+        "ui.set_min_width(400.0_f32.min(max_w));"
+      ],
+      [
+        20428,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        20446,
+        "ScrollArea::vertical()"
+      ],
+      [
+        20448,
+        ".max_height((max_body_h - 48.0).clamp(160.0, 400.0))"
+      ],
+      [
+        20454,
+        "ui.label("
+      ],
+      [
+        20492,
+        "ui.label("
+      ],
+      [
+        20521,
+        "ui.label(theme::semibold(&dev_title, 13.0, pal.text_primary));"
+      ],
+      [
+        20524,
+        "ui.label("
+      ],
+      [
+        20539,
+        "ui.label("
+      ],
+      [
+        20548,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_backup_export_modal",
+    "line": 20579,
+    "layout": [
+      [
+        20625,
+        "ui.set_min_width(380.0_f32.min(max_w));"
+      ],
+      [
+        20626,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        20653,
+        "ScrollArea::vertical()"
+      ],
+      [
+        20655,
+        ".max_height((max_body_h - 46.0).clamp(220.0, 520.0))"
+      ],
+      [
+        20665,
+        "ui.label(theme::semibold("
+      ],
+      [
+        20766,
+        ".hint_text(tr(&lang, \"Nhập mật khẩu bảo vệ\")),"
+      ],
+      [
+        20837,
+        "ui.label(theme::semibold("
+      ],
+      [
+        20862,
+        ".hint_text(tr("
+      ],
+      [
+        20899,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_qr_scanner_modal",
+    "line": 20993,
+    "layout": [
+      [
+        21019,
+        "ui.set_min_width(360.0_f32.min(max_w));"
+      ],
+      [
+        21020,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        21026,
+        "ui.label("
+      ],
+      [
+        21036,
+        "ScrollArea::vertical()"
+      ],
+      [
+        21038,
+        ".max_height((max_body_h - 60.0).clamp(200.0, 440.0))"
+      ],
+      [
+        21225,
+        "ui.label(theme::semibold(title, 13.5, pal.text_primary));"
+      ],
+      [
+        21226,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_incoming_call_modal",
+    "line": 21288,
+    "layout": [
+      [
+        21337,
+        "ui.set_min_width(320.0_f32.min(max_w));"
+      ],
+      [
+        21338,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        21359,
+        "ui.label(theme::semibold(&display_name, 16.0, pal.text_primary));"
+      ],
+      [
+        21361,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_catalog_manager_modal",
+    "line": 21448,
+    "layout": [
+      [
+        21503,
+        "ui.set_min_width(580.0_f32.min(max_w));"
+      ],
+      [
+        21504,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        21539,
+        "ui.label(theme::semibold("
+      ],
+      [
+        21582,
+        ".hint_text(tr(&lang, \"Tên danh mục mới...\")),"
+      ],
+      [
+        21621,
+        "ScrollArea::vertical()"
+      ],
+      [
+        21623,
+        ".max_height((max_body_h - 110.0).clamp(240.0, 500.0))"
+      ],
+      [
+        21626,
+        "ui.label(theme::semibold("
+      ],
+      [
+        21634,
+        "ui.label("
+      ],
+      [
+        21672,
+        ".hint_text(tr(&lang, \"Tên danh mục...\")),"
+      ],
+      [
+        21825,
+        "ui.label(theme::semibold("
+      ],
+      [
+        21866,
+        "ui.label("
+      ],
+      [
+        21941,
+        "ui.label(theme::semibold("
+      ],
+      [
+        21953,
+        "ui.label("
+      ],
+      [
+        22075,
+        "ui.label(theme::semibold("
+      ],
+      [
+        22156,
+        "ui.label("
+      ],
+      [
+        22175,
+        "ui.label(theme::semibold("
+      ],
+      [
+        22204,
+        ".hint_text(tr(&lang, \"Tên sản phẩm\")),"
+      ],
+      [
+        22209,
+        ".hint_text(tr(&lang, \"Giá (vd: 250000)\")),"
+      ],
+      [
+        22217,
+        ".hint_text(tr(&lang, \"Mô tả chi tiết sản phẩm...\")),"
+      ],
+      [
+        22238,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_broadcast_composer_modal",
+    "line": 22325,
+    "layout": [
+      [
+        22344,
+        "ui.set_min_width(480.0_f32.min(max_w));"
+      ],
+      [
+        22345,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        22367,
+        "ui.label("
+      ],
+      [
+        22385,
+        "ui.label("
+      ],
+      [
+        22434,
+        ".hint_text(tr(&lang, \"Tìm kiếm hội thoại...\"))"
+      ],
+      [
+        22467,
+        "ScrollArea::vertical()"
+      ],
+      [
+        22469,
+        ".max_height((max_body_h - 210.0).clamp(150.0, 240.0))"
+      ],
+      [
+        22473,
+        "ui.label("
+      ],
+      [
+        22513,
+        ".hint_text(tr(&lang, \"Nhập nội dung tin nhắn muốn gửi...\")),"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_scheduled_messages_modal",
+    "line": 22615,
+    "layout": [
+      [
+        22675,
+        "ui.set_min_width(480.0_f32.min(max_w));"
+      ],
+      [
+        22676,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        22698,
+        "ui.label(theme::semibold("
+      ],
+      [
+        22748,
+        "ui.label("
+      ],
+      [
+        22762,
+        ".hint_text(tr(&lang, \"Nhập nội dung tin nhắn hẹn giờ...\")),"
+      ],
+      [
+        22766,
+        "ui.label("
+      ],
+      [
+        22774,
+        ".hint_text(\"YYYY-MM-DD\"),"
+      ],
+      [
+        22777,
+        "ui.label("
+      ],
+      [
+        22785,
+        ".hint_text(\"HH:MM\"),"
+      ],
+      [
+        22926,
+        "ui.label(theme::semibold("
+      ],
+      [
+        22937,
+        "ScrollArea::vertical()"
+      ],
+      [
+        22939,
+        ".max_height((max_body_h - 270.0).clamp(140.0, 240.0))"
+      ],
+      [
+        22953,
+        "ui.label("
+      ],
+      [
+        22990,
+        "ui.label(theme::semibold("
+      ],
+      [
+        22995,
+        "ui.label("
+      ],
+      [
+        23000,
+        "ui.label("
+      ],
+      [
+        23017,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_calendar_modal",
+    "line": 23173,
+    "layout": [
+      [
+        23243,
+        "ui.set_min_width(480.0_f32.min(max_w));"
+      ],
+      [
+        23244,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        23284,
+        "ui.label(theme::semibold("
+      ],
+      [
+        23375,
+        "ui.label("
+      ],
+      [
+        23579,
+        "ui.label(theme::semibold("
+      ],
+      [
+        23690,
+        "ui.label(theme::semibold("
+      ],
+      [
+        23699,
+        "ui.label(theme::semibold("
+      ],
+      [
+        23722,
+        "ScrollArea::vertical()"
+      ],
+      [
+        23724,
+        ".max_height(agenda_max_h)"
+      ],
+      [
+        23739,
+        "ui.label("
+      ],
+      [
+        23807,
+        "ui.label(theme::semibold("
+      ],
+      [
+        23813,
+        "ui.label("
+      ],
+      [
+        23824,
+        "ui.label("
+      ],
+      [
+        24028,
+        "ui.label(theme::semibold(r_title, 13.0, pal.accent_blue));"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_webcam_capture_modal",
+    "line": 24088,
+    "layout": [
+      [
+        24114,
+        "ui.set_min_width(480.0_f32.min(max_w));"
+      ],
+      [
+        24115,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        24123,
+        "ui.label(theme::semibold(tr(&lang, \"Thiết bị:\"), 12.5, pal.text_primary));"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_custom_sticker_maker_modal",
+    "line": 24362,
+    "layout": [
+      [
+        24396,
+        "ui.set_min_width(440.0_f32.min(max_w));"
+      ],
+      [
+        24397,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        24454,
+        ".hint_text(tr(&lang, \"Tên nhãn dán cá nhân...\")),"
+      ],
+      [
+        24505,
+        "ui.label(theme::semibold("
+      ],
+      [
+        24518,
+        "ScrollArea::vertical()"
+      ],
+      [
+        24520,
+        ".max_height((max_body_h - 165.0).clamp(150.0, 290.0))"
+      ],
+      [
+        24524,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_account_switcher_modal",
+    "line": 24632,
+    "layout": [
+      [
+        24654,
+        "ui.set_min_width(380.0_f32.min(max_w));"
+      ],
+      [
+        24655,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        24665,
+        "ui.label("
+      ],
+      [
+        24681,
+        "ScrollArea::vertical()"
+      ],
+      [
+        24683,
+        ".max_height((max_body_h - 105.0).clamp(150.0, 320.0))"
+      ],
+      [
+        24687,
+        "ui.label("
+      ],
+      [
+        24741,
+        "ui.label(theme::semibold("
+      ],
+      [
+        24765,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_change_password_modal",
+    "line": 24856,
+    "layout": [
+      [
+        24893,
+        "ui.set_min_width(360.0_f32.min(max_w));"
+      ],
+      [
+        24894,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        24902,
+        "ui.label(theme::semibold("
+      ],
+      [
+        24913,
+        ".hint_text(tr(&lang, \"Nhập mật khẩu hiện tại\")),"
+      ],
+      [
+        24922,
+        "ui.label(theme::semibold(tr(&lang, \"Mật khẩu mới\"), 12.5, pal.text_primary));"
+      ],
+      [
+        24929,
+        ".hint_text(tr(&lang, \"Nhập mật khẩu mới\")),"
+      ],
+      [
+        24937,
+        "ui.label(theme::semibold("
+      ],
+      [
+        24948,
+        ".hint_text(tr(&lang, \"Nhập lại mật khẩu mới\")),"
+      ],
+      [
+        24974,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_app_lock_setup_modal",
+    "line": 25054,
+    "layout": [
+      [
+        25116,
+        "ui.set_min_width(350.0_f32.min(max_w));"
+      ],
+      [
+        25117,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        25125,
+        "ui.label(theme::semibold("
+      ],
+      [
+        25136,
+        ".hint_text(tr(&lang, \"Nhập mật khẩu khóa hiện tại\")),"
+      ],
+      [
+        25146,
+        "ui.label(theme::semibold("
+      ],
+      [
+        25157,
+        ".hint_text(tr(&lang, \"Nhập mật khẩu khóa mới\")),"
+      ],
+      [
+        25165,
+        "ui.label(theme::semibold("
+      ],
+      [
+        25176,
+        ".hint_text(tr(&lang, \"Nhập lại mật khẩu khóa mới\")),"
+      ],
+      [
+        25184,
+        "ui.label(theme::semibold("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_text_file_editor_modal",
+    "line": 25313,
+    "layout": [
+      [
+        25342,
+        "ui.set_min_width(520.0_f32.min(max_w));"
+      ],
+      [
+        25343,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        25351,
+        "ui.label("
+      ],
+      [
+        25359,
+        "TextEdit::singleline(&mut ed.filename).hint_text(\"ghi_chu.txt\"),"
+      ],
+      [
+        25394,
+        "ui.label("
+      ],
+      [
+        25427,
+        "ScrollArea::vertical()"
+      ],
+      [
+        25429,
+        ".max_height(scroll_h)"
+      ],
+      [
+        25438,
+        ".hint_text(tr(&lang, \"Nhập nội dung tệp văn bản...\")),"
+      ],
+      [
+        25450,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_bank_transfer_modal",
+    "line": 25548,
+    "layout": [
+      [
+        25585,
+        "ui.set_min_width(480.0_f32.min(max_w));"
+      ],
+      [
+        25586,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        25607,
+        "ui.label("
+      ],
+      [
+        25667,
+        "ui.label("
+      ],
+      [
+        25676,
+        "ScrollArea::vertical()"
+      ],
+      [
+        25678,
+        ".max_height((max_body_h - 70.0).clamp(220.0, 480.0))"
+      ],
+      [
+        25681,
+        "ui.label(theme::semibold("
+      ],
+      [
+        25693,
+        "ui.label("
+      ],
+      [
+        25738,
+        "ui.label(theme::semibold("
+      ],
+      [
+        25751,
+        "ui.label("
+      ],
+      [
+        25861,
+        "ui.label(theme::semibold("
+      ],
+      [
+        25898,
+        ".hint_text(tr(&lang, \"Tìm ngân hàng...\"))"
+      ],
+      [
+        25903,
+        "ScrollArea::vertical()"
+      ],
+      [
+        25905,
+        ".max_height(220.0)"
+      ],
+      [
+        25942,
+        ".hint_text(tr(&lang, \"Số tài khoản ngân hàng\"))"
+      ],
+      [
+        25948,
+        ".hint_text(tr(&lang, \"Tên chủ tài khoản (in hoa không dấu)\"))"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_my_documents_modal",
+    "line": 26043,
+    "layout": [
+      [
+        26080,
+        "ui.set_min_width(520.0_f32.min(max_w));"
+      ],
+      [
+        26081,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        26094,
+        ".hint_text(tr(&lang, \"Tìm tệp, ảnh, video, liên kết...\")),"
+      ],
+      [
+        26165,
+        "ScrollArea::vertical()"
+      ],
+      [
+        26167,
+        ".max_height((max_body_h - 150.0).clamp(200.0, 440.0))"
+      ],
+      [
+        26173,
+        "ui.label("
+      ],
+      [
+        26187,
+        "ui.label("
+      ],
+      [
+        26229,
+        "ui.label(theme::semibold("
+      ],
+      [
+        26247,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_message_info_modal",
+    "line": 26493,
+    "layout": [
+      [
+        26520,
+        "ui.set_min_width(360.0_f32.min(max_w));"
+      ],
+      [
+        26521,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        26536,
+        "ui.label(theme::semibold(&info.sender_name, 13.5, pal.text_primary));"
+      ],
+      [
+        26545,
+        "ui.label("
+      ],
+      [
+        26553,
+        "ScrollArea::vertical()"
+      ],
+      [
+        26555,
+        ".max_height((max_body_h - 140.0).clamp(160.0, 360.0))"
+      ],
+      [
+        26558,
+        "ui.label(theme::semibold("
+      ],
+      [
+        26565,
+        "ui.label("
+      ],
+      [
+        26591,
+        "ui.label(theme::semibold("
+      ],
+      [
+        26616,
+        "ui.label(theme::semibold("
+      ],
+      [
+        26623,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_multi_group_member_modal",
+    "line": 26688,
+    "layout": [
+      [
+        26766,
+        "ui.set_min_width(380.0_f32.min(max_w));"
+      ],
+      [
+        26767,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        26794,
+        ".hint_text(tr(&lang, \"Tìm kiếm nhóm...\"))"
+      ],
+      [
+        26819,
+        "ScrollArea::vertical()"
+      ],
+      [
+        26821,
+        ".max_height((max_body_h - 140.0).clamp(160.0, 340.0))"
+      ],
+      [
+        26832,
+        "ui.label("
+      ],
+      [
+        26869,
+        "ui.label(theme::semibold("
+      ],
+      [
+        26875,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_app_update_modal",
+    "line": 26951,
+    "layout": [
+      [
+        26965,
+        "ui.set_min_width(380.0_f32.min(max_w));"
+      ],
+      [
+        26966,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        26980,
+        "ui.label("
+      ],
+      [
+        26989,
+        "ui.label("
+      ],
+      [
+        27000,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_ocr_result_modal",
+    "line": 27040,
+    "layout": [
+      [
+        27053,
+        "ui.set_min_width(400.0_f32.min(max_w));"
+      ],
+      [
+        27054,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        27061,
+        "ui.label("
+      ],
+      [
+        27076,
+        "ui.label("
+      ],
+      [
+        27107,
+        "ScrollArea::vertical()"
+      ],
+      [
+        27109,
+        ".max_height((max_body_h - 100.0).clamp(160.0, 380.0))"
+      ],
+      [
+        27117,
+        ".hint_text(tr("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_excel_paste_prompt_modal",
+    "line": 27186,
+    "layout": [
+      [
+        27207,
+        "ui.set_min_width(380.0_f32.min(max_w));"
+      ],
+      [
+        27208,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        27214,
+        "ui.label("
+      ],
+      [
+        27225,
+        "ui.label("
+      ],
+      [
+        27244,
+        "ScrollArea::vertical()"
+      ],
+      [
+        27246,
+        ".max_height(140.0)"
+      ]
+    ]
+  },
+  {
+    "fn": "draw_download_manager_modal",
+    "line": 27363,
+    "layout": [
+      [
+        27377,
+        "ui.set_min_width(480.0_f32.min(max_w));"
+      ],
+      [
+        27378,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        27403,
+        "ScrollArea::vertical()"
+      ],
+      [
+        27405,
+        ".max_height((max_body_h - 90.0).clamp(180.0, 440.0))"
+      ],
+      [
+        27409,
+        "ui.label("
+      ],
+      [
+        27428,
+        "ui.label(theme::semibold("
+      ],
+      [
+        27476,
+        "ui.label("
+      ],
+      [
+        27483,
+        "ui.label("
+      ]
+    ]
+  },
+  {
+    "fn": "draw_zcloud_modal",
+    "line": 27679,
+    "layout": [
+      [
+        27693,
+        "ui.set_min_width(480.0_f32.min(max_w));"
+      ],
+      [
+        27694,
+        "ui.set_max_width(max_w);"
+      ],
+      [
+        27715,
+        "ui.label("
+      ],
+      [
+        27818,
+        "ui.label(theme::semibold("
+      ],
+      [
+        27826,
+        "ui.label("
+      ],
+      [
+        27845,
+        "ui.label("
+      ],
+      [
+        27894,
+        "ui.label("
+      ],
+      [
+        27902,
+        "ui.label("
+      ],
+      [
+        27910,
+        "ui.label("
+      ],
+      [
+        27919,
+        "ui.label("
+      ],
+      [
+        27941,
+        "ui.label(theme::semibold("
+      ],
+      [
+        27951,
+        "ui.label(theme::semibold(key_lbl, 12.5, key_color));"
+      ],
+      [
+        28163,
+        "ScrollArea::vertical()"
+      ],
+      [
+        28165,
+        ".max_height(340.0)"
+      ],
+      [
+        28170,
+        "ui.label("
+      ],
+      [
+        28209,
+        "ui.label("
+      ],
+      [
+        28228,
+        "ui.label("
+      ],
+      [
+        28247,
+        "ui.label("
+      ],
+      [
+        28288,
+        "ui.label("
+      ],
+      [
+        28310,
+        "ui.label(theme::semibold("
+      ],
+      [
+        28316,
+        "ui.label("
+      ],
+      [
+        28329,
+        "ui.label("
+      ]
+    ]
+  }
+]
