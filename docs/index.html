@@ -1204,7 +1204,8 @@
               </div>
             </div>
             <div class="callout">
-              <strong>macOS chặn lần mở đầu (Gatekeeper)?</strong> Do ứng dụng cộng đồng chưa qua Apple Notarization, bạn vào <strong>System Settings → Privacy &amp; Security → Open Anyway</strong> (hoặc chạy <code>xattr -cr /Applications/AloChat.app</code> trong Terminal).
+              <strong>macOS chặn lần mở đầu (Gatekeeper)?</strong> Do ứng dụng cộng đồng chưa qua Apple Notarization, bạn vào <strong>System Settings → Privacy &amp; Security → Open Anyway</strong> (hoặc chạy <code>xattr -cr /Applications/AloChat.app</code> trong Terminal).<br><br>
+              <strong>Đã bật quyền Screen Recording nhưng chụp màn hình vẫn lỗi sau khi cập nhật?</strong> Vì bản cộng đồng ký ad-hoc, mỗi lần nâng cấp chữ ký binary sẽ đổi. Hãy thoát hẳn AloChat (<code>⌘Q</code>), vào <strong>System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording</strong>, bấm <code>-</code> xóa mục AloChat cũ rồi bấm <code>+</code> thêm lại <code>/Applications/AloChat.app</code> (hoặc chạy <code>tccutil reset ScreenCapture io.github.alochat.desktop</code>).
             </div>
           </div>
 
@@ -1224,7 +1225,7 @@
               </div>
             </div>
             <div class="callout">
-              <strong>Windows hiện SmartScreen lần đầu?</strong> Nếu thấy hộp thoại <em>Windows protected your PC</em> do tệp chưa ký chứng chỉ thương mại, bạn bấm <strong>More info → Run anyway</strong>.
+              <strong>Windows hiện SmartScreen lần đầu hoặc sau khi cập nhật?</strong> Nếu thấy hộp thoại <em>Windows protected your PC</em> do tệp chưa ký chứng chỉ thương mại, bạn bấm <strong>More info → Run anyway</strong>. Khi cập nhật thủ công, hãy giải nén đè giữ nguyên tệp <code>VERSION</code> cùng thư mục với <code>AloChat.exe</code> và cấp quyền Micro/Camera trong <strong>Windows Settings → Privacy &amp; security</strong> nếu được hỏi.
             </div>
           </div>
         </div>

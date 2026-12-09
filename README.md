@@ -98,7 +98,9 @@ python3 scripts/package-macos.py release
 ditto dist/AloChat.app /Applications/AloChat.app
 ```
 
-> **Lưu ý ad-hoc codesign:** Bản build local được ký ad-hoc (`codesign --sign -`), chưa qua Apple Notarization. Sau mỗi lần thay binary mới, macOS có thể hỏi lại quyền **Keychain**, **Thông báo**, **Micro/Camera** hoặc **Ghi màn hình** một lần.
+> **Lưu ý cho người dùng macOS (cài từ GitHub Releases & build local):**
+> - Bản phát hành cộng đồng và bản build cục bộ hiện được ký **ad-hoc** (`codesign --sign -`), chưa qua Apple Notarization. Lần mở đầu tiên có thể cần vào **System Settings → Privacy & Security → Open Anyway** (hoặc chạy `xattr -cr /Applications/AloChat.app`).
+> - **Khi cập nhật lên phiên bản mới:** Do chữ ký binary (CDHash) thay đổi, macOS có thể hỏi lại quyền **Keychain**, **Thông báo**, **Micro/Camera**. Riêng với quyền **Chụp màn hình (Screen Recording)**, nếu đã bật sẵn mà vẫn báo lỗi sau khi cập nhật: hãy thoát hẳn AloChat (`⌘Q`), vào **System Settings → Privacy & Security → Screen & System Audio Recording**, bấm `-` **xóa hẳn** mục AloChat cũ rồi bấm `+` thêm lại `/Applications/AloChat.app` (hoặc chạy `tccutil reset ScreenCapture io.github.alochat.desktop`).
 
 ### 2. Trên Windows
 
@@ -115,7 +117,9 @@ cargo build --locked --release --manifest-path vendor/zalo-rust/Cargo.toml -p za
 python scripts/package-windows.py release
 ```
 
-> **Lưu ý trên Windows:** Gói phát hành tại `dist/AloChat-Windows/AloChat.exe` đi kèm `VERSION`, `ZaloRust-MIT-LICENSE.txt` và `THIRD_PARTY_NOTICES.md`. Lần đầu chạy bản build chưa ký Authenticode, Windows SmartScreen có thể hiển thị cảnh báo *Unknown publisher*.
+> **Lưu ý cho người dùng Windows (cài từ GitHub Releases & build local):**
+> - Gói phát hành tại `dist/AloChat-Windows/AloChat.exe` đi kèm `VERSION`, `ZaloRust-MIT-LICENSE.txt` và `THIRD_PARTY_NOTICES.md` — cần giữ các tệp này cùng thư mục khi cài đặt hoặc cập nhật để auto-update nhận diện đúng phiên bản.
+> - Lần đầu chạy bản chưa ký số Authenticode (hoặc sau khi cập nhật bản mới), Windows SmartScreen có thể hiện *Windows protected your PC*: chọn **More info → Run anyway**. Nếu gọi thoại/ghi âm chưa nhận thiết bị, kiểm tra quyền trong **Windows Settings → Privacy & security → Microphone / Camera**.
 
 ---
 
