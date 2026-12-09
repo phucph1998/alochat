@@ -1,4 +1,4 @@
-name: Release macOS
+name: Release (macOS & Windows)
 
 on:
   push:
