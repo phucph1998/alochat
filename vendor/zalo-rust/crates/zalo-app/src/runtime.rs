@@ -5097,6 +5097,12 @@ async fn run_coordinator(
         Duration::from_secs(86_400),
     );
     app_update_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    let mut preview_sync_tick = tokio::time::interval_at(
+        tokio::time::Instant::now() + Duration::from_secs(20),
+        Duration::from_secs(20),
+    );
+    preview_sync_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+    let preview_sync_inflight = Arc::new(AtomicBool::new(false));
 
     let audio = Arc::new(AudioEngine::new());
     audio.set_speed(initial_settings.voice_playback_speed);
@@ -5209,6 +5215,24 @@ async fn run_coordinator(
                 let tx_clone = event_tx.clone();
                 let ctx_clone = egui_ctx.clone();
                 tokio::spawn(run_app_update_check(settings_arc, tx_clone, ctx_clone, true));
+            }
+            _ = preview_sync_tick.tick() => {
+                if let Some(sess) = active.as_ref()
+                    && sess.ws_connected.load(Ordering::Acquire)
+                    && sess.bootstrap_sync_completed.load(Ordering::Acquire)
+                    && !preview_sync_inflight.swap(true, Ordering::AcqRel)
+                {
+                    let client_bg = sess.client.clone();
+                    let db_bg = db.clone();
+                    let ev_tx_bg = event_tx.clone();
+                    let ctx_bg = egui_ctx.clone();
+                    let inflight_bg = Arc::clone(&preview_sync_inflight);
+                    tokio::spawn(async move {
+                        sync_recent_conversation_previews(&client_bg, &db_bg, &ev_tx_bg, &ctx_bg)
+                            .await;
+                        inflight_bg.store(false, Ordering::Release);
+                    });
+                }
             }
             _ = scheduled_tick.tick() => {
                 if platform::take_power_resumed()
@@ -6931,7 +6955,7 @@ async fn run_coordinator(
                                 } else {
                                     (None, String::new())
                                 };
-                            match fetch_or_cached_with_renew(
+                            let (fetch_url, fetch_res) = match fetch_or_cached_with_renew_url(
                                 &cache,
                                 &url,
                                 Some(&msg_id),
@@ -6941,6 +6965,10 @@ async fn run_coordinator(
                             )
                             .await
                             {
+                                Ok((bytes, resolved_url)) => (resolved_url, Ok(bytes)),
+                                Err(err) => (url.clone(), Err(err)),
+                            };
+                            match fetch_res {
                                 Ok(bytes) => {
                                     let speed = audio_ref.snapshot().speed;
                                     let res = tokio::task::spawn_blocking(move || {
@@ -6959,6 +6987,18 @@ async fn run_coordinator(
                                             let _ = tx.send(AppEvent::AudioPlaybackUpdated(audio_snap.snapshot()));
                                         }
                                         Ok(Err(err)) => {
+                                            // Purge potentially poisoned cache (e.g. raw E2EE ciphertext) so Retry re-downloads & decrypts.
+                                            let p1 = cache.cached_path(&url);
+                                            if p1.is_file() {
+                                                let _ = std::fs::remove_file(&p1);
+                                            }
+                                            if fetch_url != url {
+                                                let p2 = cache.cached_path(&fetch_url);
+                                                if p2.is_file() {
+                                                    let _ = std::fs::remove_file(&p2);
+                                                }
+                                            }
+                                            let _ = tx.send(AppEvent::AudioPlaybackUpdated(audio_snap.snapshot()));
                                             tracing::warn!(error = %err, "play_voice failed");
                                             let _ = tx.send(AppEvent::Toast {
                                                 text: friendly_error_text("Không phát được tin nhắn thoại", &err),
@@ -16429,6 +16469,13 @@ async fn handle_ws_event(
             let ws_bg = sess.ws.clone();
             tokio::spawn(async move {
                 if need_catchup {
+                    sync_recent_conversation_previews(
+                        &client_bg,
+                        &db_bg,
+                        &ev_tx_bg,
+                        &ctx_bg,
+                    )
+                    .await;
                     if let Ok(unreads) = client_bg.get_unread_mark().await {
                         let mut marks = Vec::new();
                         for u in unreads.data.convs_user {
@@ -17058,11 +17105,17 @@ async fn handle_ws_event(
                         tokio::spawn(async move {
                             let mut any_cached = false;
                             for url in urls {
-                                if cache_dl
-                                    .fetch_or_cached(&url, Some(ZALO_REFERER))
-                                    .await
-                                    .is_ok()
-                                {
+                                let ok = if extract_e2esession_params(&url).is_some() {
+                                    fetch_e2ee_decrypted_to_cache(&cache_dl, &url)
+                                        .await
+                                        .is_ok()
+                                } else {
+                                    cache_dl
+                                        .fetch_or_cached(&url, Some(ZALO_REFERER))
+                                        .await
+                                        .is_ok()
+                                };
+                                if ok {
                                     any_cached = true;
                                 }
                             }
@@ -41367,6 +41420,100 @@ async fn update_conv_from_msg(
         }),
         "update_conv_from_msg new",
     );
+}
+
+/// Fetches latest conversation previews from Zalo servers so new OA or stranger threads
+/// received on mobile appear automatically on desktop without requiring manual mobile sync.
+async fn sync_recent_conversation_previews(
+    client: &ZaloClient,
+    db: &ZaloDb,
+    event_tx: &mpsc::UnboundedSender<AppEvent>,
+    egui_ctx: &egui::Context,
+) {
+    let Ok(mut preview) = client.get_last_messages_for_preview().await else {
+        return;
+    };
+    let send2me = client.login_info().send2me_id.clone();
+    let existing_convs = db.list_conversations().unwrap_or_default();
+    let mut existing_map: HashMap<(String, i32), DbConversation> = existing_convs
+        .into_iter()
+        .map(|c| ((c.thread_id.clone(), c.thread_type), c))
+        .collect();
+
+    let mut db_msgs = Vec::new();
+    let mut newest_by_thread: HashMap<(i32, String), (zalo_proto::models::ZaloMessage, String)> =
+        HashMap::new();
+    for m in preview
+        .user_msgs
+        .iter_mut()
+        .chain(preview.group_msgs.iter_mut())
+        .chain(preview.page_msgs.iter_mut())
+    {
+        normalize_send2me_msg(m, client.uid(), &send2me);
+        let dbm = proto_msg_to_db(m, db, client.uid());
+        let sender_name = dbm.sender_name.clone();
+        db_msgs.push(dbm);
+        let tkey = (m.thread_type.as_i32(), m.thread_id.clone());
+        newest_by_thread
+            .entry(tkey)
+            .and_modify(|cur| {
+                if m.ts >= cur.0.ts {
+                    *cur = (m.clone(), sender_name.clone());
+                }
+            })
+            .or_insert_with(|| (m.clone(), sender_name));
+    }
+    if !db_msgs.is_empty() {
+        log_db_err(db.upsert_messages_batch(&db_msgs), "sync_recent_previews upsert_messages");
+    }
+
+    let mut changed = false;
+    for ((ttype, tid), (m, sender_name)) in newest_by_thread {
+        let existing_opt = existing_map.get(&(tid.clone(), ttype));
+        let is_new_thread = existing_opt.is_none();
+        let is_newer = existing_opt.is_some_and(|c| {
+            c.last_msg_id.is_empty()
+                || (m.ts > c.last_msg_ts && m.msg_id != c.last_msg_id)
+        });
+        if is_new_thread || is_newer {
+            let inc_unread = is_new_thread && !m.is_self && m.should_count_unread();
+            update_conv_from_msg(db, client, &m, sender_name, inc_unread).await;
+            if let Ok(Some(updated)) = db.get_conversation(&tid, ttype) {
+                existing_map.insert((tid, ttype), updated);
+            }
+            changed = true;
+        }
+    }
+
+    for undo in &preview.undos {
+        let uttype = if undo.is_group {
+            thread_type::GROUP
+        } else {
+            thread_type::USER
+        };
+        log_db_err(
+            db.mark_recalled(
+                &undo.thread_id,
+                uttype,
+                &undo.content.global_msg_id,
+                &undo.content.cli_msg_id,
+            ),
+            "sync_recent_previews undo",
+        );
+        log_db_err(
+            db.refresh_conversation_last_preview(&undo.thread_id, uttype),
+            "sync_recent_previews undo refresh",
+        );
+        changed = true;
+    }
+    if !preview.deletes.is_empty() {
+        apply_delete_events(db, &preview.deletes);
+        changed = true;
+    }
+    if changed && let Ok(convs) = db.list_conversations() {
+        let _ = event_tx.send(AppEvent::ConversationsUpdated(convs));
+        egui_ctx.request_repaint();
+    }
 }
 
 fn ensure_group_conversation(db: &ZaloDb, grp: &DbGroup, now: i64) {

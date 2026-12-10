@@ -5523,6 +5523,16 @@ fn draw_messages(
                     let visible_prev_att =
                         prev_rendered_idx.and_then(|p| parsed_atts.get(p).map(Arc::as_ref));
                     let album_end = find_album_end_cached(&messages, &parsed_atts, idx);
+                    let sticker_end = if album_end <= idx + 1 && !state.multi_select_mode {
+                        find_sticker_row_end_cached(
+                            &messages,
+                            &parsed_atts,
+                            idx,
+                            unread_anchor.as_ref().map(|(aid, _)| aid.as_str()),
+                        )
+                    } else {
+                        idx + 1
+                    };
 
                     if album_end > idx + 1 {
                         let slice = &messages[idx..album_end];
@@ -5646,6 +5656,120 @@ fn draw_messages(
                         }
                         prev_rendered_idx = Some(album_end - 1);
                         idx = album_end;
+                    } else if sticker_end > idx + 1 {
+                        let slice = &messages[idx..sticker_end];
+                        let att_slice = &parsed_atts[idx..sticker_end];
+                        if let Some(target_id) = scroll_target_at_start.as_deref()
+                            && slice.iter().any(|m| msg_matches_id(m, target_id))
+                        {
+                            scroll_target_matched = true;
+                        }
+                        let next_msg = messages.get(sticker_end);
+                        let next_att = parsed_atts.get(sticker_end).map(Arc::as_ref);
+                        let is_last_self =
+                            last_self_idx.is_some_and(|ls| ls >= idx && ls < sticker_end);
+                        let mut group_seen: Vec<String> = Vec::new();
+                        for r in &seen_rows[idx..sticker_end] {
+                            for uid in r {
+                                if !group_seen.contains(uid) {
+                                    group_seen.push(uid.clone());
+                                }
+                            }
+                        }
+                        group_seen.sort();
+                        let unread_divider_count = unread_anchor
+                            .as_ref()
+                            .filter(|(aid, _)| slice.iter().any(|m| msg_matches_id(m, aid)))
+                            .map(|(_, cnt)| *cnt)
+                            .or(carried_unread_divider);
+                        carried_unread_divider = None;
+                        let scroll_unread_divider = unread_divider_count.is_some()
+                            && needs_unread_scroll
+                            && mem.unread_settle_frames < 3;
+                        if unread_divider_count.is_some() {
+                            unread_divider_drawn = true;
+                        }
+                        let need_date_divider =
+                            visible_prev_msg.is_none_or(|p| !same_local_day(p.ts, msg.ts));
+                        let row_ck = chat_row_cache_key(msg, sticker_end - idx);
+                        let row_fp = chat_row_state_fp(
+                            msg,
+                            need_date_divider,
+                            unread_divider_count.is_some(),
+                            is_last_self,
+                            group_seen.len(),
+                        );
+                        let is_group_scroll_target = scroll_target_at_start
+                            .as_deref()
+                            .is_some_and(|t| slice.iter().any(|m| msg_matches_id(m, t)));
+                        let culled_h = if !is_group_scroll_target
+                            && !scroll_unread_divider
+                            && !did_prepend
+                        {
+                            row_heights
+                                .heights
+                                .get(&row_ck)
+                                .filter(|&&(fp, h)| {
+                                    fp == row_fp
+                                        && h > 0.0
+                                        && (row_top_y + h < clip_rect.top() - overscan
+                                            || row_top_y > clip_rect.bottom() + overscan)
+                                })
+                                .map(|&(_, h)| h)
+                        } else {
+                            None
+                        };
+                        if let Some(h) = culled_h {
+                            ui.add_space(h);
+                        } else {
+                            let sticker_input = AlbumRowInput {
+                                thread,
+                                thread_map_key,
+                                items: slice,
+                                item_atts: att_slice,
+                                all_messages: &messages,
+                                prev_msg: visible_prev_msg,
+                                prev_att: visible_prev_att,
+                                next_msg,
+                                next_att,
+                                is_last_self,
+                                seen_uids: &group_seen,
+                                now_ms,
+                                viewport_rect: viewport_estimate,
+                                hover_mem: &hover_mem,
+                                unread_divider_count,
+                                scroll_unread_divider,
+                                is_popout,
+                            };
+                            ui.push_id(("sticker_row", msg.id, &msg.cli_msg_id, msg.ts), |ui| {
+                                draw_sticker_group_row(ui, state, runtime, pal, &sticker_input);
+                            });
+                            let measured_h = (ui.cursor().top() - row_top_y).max(0.0);
+                            if measured_h > 0.0 {
+                                row_heights.heights.insert(row_ck, (row_fp, measured_h));
+                            }
+                        }
+                        let row_bot_y = ui.cursor().top();
+                        if top_visible_ts.is_none()
+                            && row_bot_y > clip_rect.top() + 8.0
+                            && row_top_y < clip_rect.bottom()
+                        {
+                            top_visible_ts = Some(msg.ts);
+                            let has_div =
+                                visible_prev_msg.is_none_or(|p| !same_local_day(p.ts, msg.ts));
+                            if has_div && row_top_y >= clip_rect.top() - 4.0 {
+                                top_visible_divider_showing = true;
+                            }
+                        }
+                        if did_prepend {
+                            for m in slice {
+                                if best_msg_jump_id(m) == mem.first_msg_key {
+                                    prev_anchor_rel_y = Some(row_top_y - content_top_y);
+                                }
+                            }
+                        }
+                        prev_rendered_idx = Some(sticker_end - 1);
+                        idx = sticker_end;
                     } else {
                         if let Some(target_id) = scroll_target_at_start.as_deref()
                             && msg_matches_id(msg, target_id)
@@ -6321,6 +6445,61 @@ fn find_album_end_cached(
     find_album_end_with(messages, start, &parsed_atts[start], |i| {
         std::borrow::Cow::Borrowed(parsed_atts[i].as_ref())
     })
+}
+
+const MAX_STICKERS_PER_ROW: usize = 3;
+
+fn can_join_sticker_row(
+    first: &DbMessage,
+    prev: &DbMessage,
+    prev_att: &ParsedMessageAttachment,
+    next: &DbMessage,
+    next_att: &ParsedMessageAttachment,
+) -> bool {
+    !next.is_recalled
+        && !next.is_deleted
+        && next.msg_type != "chat.undo"
+        && next_att.kind == AttachmentRenderKind::Sticker
+        && next.quote.is_none()
+        && next.reactions.is_empty()
+        && first.reactions.is_empty()
+        && next.is_self == first.is_self
+        && next.uid_from == first.uid_from
+        && is_burst_grouped_cached(prev, next, prev_att, next_att)
+}
+
+fn find_sticker_row_end_cached(
+    messages: &[DbMessage],
+    parsed_atts: &[Arc<ParsedMessageAttachment>],
+    start: usize,
+    unread_anchor_id: Option<&str>,
+) -> usize {
+    let first = &messages[start];
+    let first_att = parsed_atts[start].as_ref();
+    if first.is_recalled
+        || first.is_deleted
+        || first.msg_type == "chat.undo"
+        || first_att.kind != AttachmentRenderKind::Sticker
+        || first.quote.is_some()
+        || !first.reactions.is_empty()
+    {
+        return start + 1;
+    }
+    let mut end = start + 1;
+    while end < messages.len() && (end - start) < MAX_STICKERS_PER_ROW {
+        let next = &messages[end];
+        if unread_anchor_id.is_some_and(|aid| msg_matches_id(next, aid)) {
+            break;
+        }
+        let prev = &messages[end - 1];
+        let prev_att = parsed_atts[end - 1].as_ref();
+        let next_att = parsed_atts[end].as_ref();
+        if !can_join_sticker_row(first, prev, prev_att, next, next_att) {
+            break;
+        }
+        end += 1;
+    }
+    end
 }
 
 #[cfg(test)]
@@ -7822,6 +8001,152 @@ fn draw_album_multi_select_checkbox(
         } else {
             "Chọn cả album"
         })
+}
+
+fn draw_sticker_group_row(
+    ui: &mut egui::Ui,
+    state: &mut AppState,
+    runtime: &RuntimeHandle,
+    pal: &ZaloPalette,
+    input: &AlbumRowInput<'_>,
+) {
+    let thread = input.thread;
+    let items = input.items;
+    let item_atts = input.item_atts;
+    let now_ms = input.now_ms;
+    let first = &items[0];
+    let first_att = &item_atts[0];
+    let last = &items[items.len() - 1];
+    let last_att = &item_atts[items.len() - 1];
+
+    let need_date_divider = match input.prev_msg {
+        None => true,
+        Some(prev) => !same_local_day(prev.ts, first.ts),
+    };
+    if need_date_divider {
+        let label = format_date_divider(first.ts);
+        if !label.is_empty() {
+            ui.add_space(4.0);
+            draw_date_divider(ui, pal, &label);
+            ui.add_space(6.0);
+        }
+    }
+
+    if let Some(unread_cnt) = input.unread_divider_count {
+        ui.add_space(4.0);
+        if let Some(div_resp) =
+            draw_unread_divider(ui, &state.settings.ui_language, pal, unread_cnt)
+            && input.scroll_unread_divider
+        {
+            div_resp.scroll_to_me(Some(Align::Center));
+        }
+        ui.add_space(6.0);
+    }
+
+    let is_first_in_burst = input
+        .prev_msg
+        .zip(input.prev_att)
+        .is_none_or(|(p, p_att)| !is_burst_grouped_cached(p, first, p_att, first_att));
+    let is_last_in_burst = input
+        .next_msg
+        .zip(input.next_att)
+        .is_none_or(|(n, n_att)| !is_burst_grouped_cached(last, n, last_att, n_att));
+    if is_first_in_burst && input.prev_msg.is_some() && !need_date_divider {
+        ui.add_space(6.0);
+    }
+
+    if thread.thread_type == ThreadType::Group && is_first_in_burst && !first.is_self {
+        let sender_name = state.resolve_sender_name(&first.uid_from, &first.sender_name);
+        ui.horizontal(|ui| {
+            ui.add_space(40.0);
+            ui.add(Label::new(theme::semibold(&sender_name, 11.5, pal.text_secondary)).selectable(false));
+        });
+    }
+
+    let row_layout = if first.is_self {
+        Layout::right_to_left(Align::TOP)
+    } else {
+        Layout::left_to_right(Align::TOP)
+    };
+
+    ui.with_layout(row_layout, |ui| {
+        if !first.is_self {
+            if is_first_in_burst {
+                let sender_name = state.resolve_sender_name(&first.uid_from, &first.sender_name);
+                let avatar_url = state
+                    .resolve_avatar_url(&first.uid_from)
+                    .unwrap_or("")
+                    .to_string();
+                let av_resp = avatar::draw_avatar_on(
+                    ui,
+                    state,
+                    runtime,
+                    pal,
+                    &avatar_url,
+                    &sender_name,
+                    32.0,
+                    false,
+                    false,
+                    pal.chat_bg,
+                );
+                if !first.uid_from.is_empty()
+                    && av_resp
+                        .on_hover_cursor(CursorIcon::PointingHand)
+                        .on_hover_text("Xem hồ sơ")
+                        .clicked()
+                {
+                    open_user_profile_modal(state, runtime, &first.uid_from);
+                }
+            } else {
+                ui.allocate_exact_size(Vec2::new(32.0, 1.0), Sense::hover());
+            }
+        }
+
+        ui.spacing_mut().item_spacing.x = 6.0;
+        if first.is_self {
+            for (m, att) in items.iter().zip(item_atts.iter()).rev() {
+                let ctx = BubbleItemContext {
+                    thread,
+                    msg: m,
+                    att: att.as_ref(),
+                    now_ms,
+                    is_popout: input.is_popout,
+                };
+                ui.push_id(("stk_item", m.id, &m.cli_msg_id), |ui| {
+                    draw_sticker_content(ui, state, runtime, pal, &ctx);
+                });
+            }
+        } else {
+            for (m, att) in items.iter().zip(item_atts.iter()) {
+                let ctx = BubbleItemContext {
+                    thread,
+                    msg: m,
+                    att: att.as_ref(),
+                    now_ms,
+                    is_popout: input.is_popout,
+                };
+                ui.push_id(("stk_item", m.id, &m.cli_msg_id), |ui| {
+                    draw_sticker_content(ui, state, runtime, pal, &ctx);
+                });
+            }
+        }
+    });
+
+    ui.add_space(3.0);
+    ui.with_layout(row_layout, |ui| {
+        if !first.is_self {
+            ui.allocate_exact_size(Vec2::new(32.0, 1.0), Sense::hover());
+        }
+        draw_corner_timestamp_pill(ui, pal, last.ts, last.is_starred);
+    });
+
+    if !input.seen_uids.is_empty() {
+        draw_seen_avatars_row(ui, state, runtime, pal, thread, last, input.seen_uids);
+    } else if input.is_last_self {
+        draw_delivery_status_pill(ui, pal, last, &state.settings.ui_language);
+    }
+
+    ui.add_space(if is_last_in_burst { 6.0 } else { 3.0 });
 }
 
 fn draw_album_row(
@@ -12816,11 +13141,14 @@ fn draw_contact_card(
     att: &ParsedMessageAttachment,
 ) {
     let lang = state.settings.ui_language.clone();
-    let contact_uid = if !att.contact_uid.trim().is_empty() {
+    let mut contact_uid = if !att.contact_uid.trim().is_empty() {
         att.contact_uid.clone()
     } else {
-        extract_json_str_from_content(&msg.content_json, &["userId", "contactId", "uid"])
-            .unwrap_or_default()
+        extract_json_str_from_content(
+            &msg.content_json,
+            &["userId", "contactId", "uid", "recommId", "id"],
+        )
+        .unwrap_or_default()
     };
     let display_name = if !att.title.trim().is_empty() {
         att.title.clone()
@@ -12831,22 +13159,58 @@ fn draw_contact_card(
     } else {
         crate::i18n::tr(&lang, "Danh thiếp").to_string()
     };
-    let subtitle_text = if !att.description.trim().is_empty()
-        && att.description.trim() != display_name.trim()
-        && !is_bubble_placeholder_text(&att.description)
+    if contact_uid.is_empty() && !display_name.trim().is_empty() {
+        let target_name = display_name.trim();
+        let mut matched: Option<String> = None;
+        for (uid, u) in &state.users {
+            if u.display_name.trim().eq_ignore_ascii_case(target_name)
+                || u.zalo_name.trim().eq_ignore_ascii_case(target_name)
+            {
+                if matched.is_some() {
+                    matched = None;
+                    break;
+                }
+                matched = Some(uid.clone());
+            }
+        }
+        if let Some(uid) = matched {
+            contact_uid = uid;
+        }
+    }
+    let raw_desc = att.description.trim();
+    let parsed_desc = if raw_desc.starts_with('{') && raw_desc.ends_with('}') {
+        serde_json::from_str::<serde_json::Value>(raw_desc)
+            .ok()
+            .and_then(|v| {
+                ["phone", "phoneNumber", "desc", "bio"]
+                    .iter()
+                    .find_map(|k| v.get(*k).and_then(|val| val.as_str()))
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+            })
+    } else if !raw_desc.is_empty()
+        && !raw_desc.starts_with('{')
+        && !raw_desc.starts_with('[')
+        && raw_desc != display_name.trim()
+        && !is_bubble_placeholder_text(raw_desc)
     {
-        att.description.trim().to_string()
-    } else if !contact_uid.is_empty() {
-        state
-            .users
-            .get(&contact_uid)
-            .map(|u| u.phone.trim())
-            .filter(|p| !p.is_empty())
-            .unwrap_or("")
-            .to_string()
+        Some(raw_desc.to_string())
     } else {
-        String::new()
+        None
     };
+    let subtitle_text = parsed_desc.unwrap_or_else(|| {
+        if !contact_uid.is_empty() {
+            state
+                .users
+                .get(&contact_uid)
+                .map(|u| u.phone.trim())
+                .filter(|p| !p.is_empty())
+                .unwrap_or("")
+                .to_string()
+        } else {
+            String::new()
+        }
+    });
     let avatar_url = if !att.contact_avatar.trim().is_empty() {
         att.contact_avatar.clone()
     } else if !att.thumb_url.trim().is_empty() {
@@ -12860,108 +13224,132 @@ fn draw_contact_card(
         String::new()
     };
     let multi_select = state.multi_select_mode;
+    let can_act = !contact_uid.is_empty() && contact_uid != state.self_uid;
 
     Frame::new()
         .fill(pal.card_bg)
         .corner_radius(CornerRadius::same(10))
-        .inner_margin(Margin::same(10))
+        .inner_margin(Margin::ZERO)
         .stroke(Stroke::new(1.0, pal.border))
         .show(ui, |ui| {
-            ui.set_min_width(220.0);
-            ui.horizontal(|ui| {
-                let (icon_rect, _) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
-                icons::paint_icon(
-                    ui.painter(),
-                    icon_rect.center(),
-                    14.0,
-                    IconKind::ContactCard,
-                    pal.accent_blue,
-                );
-                ui.add(
-                    Label::new(theme::semibold(
-                        crate::i18n::tr(&lang, "Danh thiếp"),
-                        11.5,
-                        pal.accent_blue,
-                    ))
-                    .selectable(false),
-                );
-            });
-            ui.add_space(6.0);
-            ui.horizontal(|ui| {
-                avatar::draw_avatar_on(
-                    ui,
-                    state,
-                    runtime,
-                    pal,
-                    &avatar_url,
-                    &display_name,
-                    40.0,
-                    !contact_uid.is_empty() && state.online_uids.contains(&contact_uid),
-                    false,
-                    pal.card_bg,
-                );
-                ui.vertical(|ui| {
-                    ui.add(
-                        Label::new(theme::semibold(&display_name, 14.0, pal.text_primary)).wrap(),
-                    );
-                    if !subtitle_text.is_empty() {
-                        ui.add(
-                            Label::new(theme::regular(&subtitle_text, 12.0, pal.text_secondary))
-                                .wrap(),
+            ui.set_width(248.0);
+            Frame::new()
+                .fill(pal.primary_btn_bg)
+                .corner_radius(CornerRadius {
+                    nw: 10,
+                    ne: 10,
+                    sw: 0,
+                    se: 0,
+                })
+                .inner_margin(Margin::symmetric(12, 12))
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 10.0;
+                        avatar::draw_avatar_on(
+                            ui,
+                            state,
+                            runtime,
+                            pal,
+                            &avatar_url,
+                            &display_name,
+                            42.0,
+                            !contact_uid.is_empty() && state.online_uids.contains(&contact_uid),
+                            false,
+                            pal.primary_btn_bg,
                         );
-                    }
+                        ui.vertical(|ui| {
+                            ui.spacing_mut().item_spacing.y = 2.0;
+                            ui.add(
+                                Label::new(theme::semibold(&display_name, 14.5, Color32::WHITE))
+                                    .wrap(),
+                            );
+                            let sub = if subtitle_text.is_empty() {
+                                crate::i18n::tr(&lang, "Danh thiếp").to_string()
+                            } else {
+                                subtitle_text.clone()
+                            };
+                            ui.add(
+                                Label::new(theme::regular(
+                                    sub,
+                                    11.5,
+                                    Color32::from_rgba_unmultiplied(255, 255, 255, 210),
+                                ))
+                                .wrap(),
+                            );
+                        });
+                    });
                 });
+
+            let (sep_rect, _) =
+                ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
+            ui.painter().rect_filled(sep_rect, 0.0, pal.divider);
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 0.0;
+                let half_w = (ui.available_width() - 1.0) * 0.5;
+                let call_resp = ui.add_enabled(
+                    can_act && !multi_select,
+                    Button::new(theme::semibold(
+                        crate::i18n::tr(&lang, "Gọi điện"),
+                        12.5,
+                        if can_act {
+                            pal.text_primary
+                        } else {
+                            pal.text_muted
+                        },
+                    ))
+                    .min_size(Vec2::new(half_w, 34.0))
+                    .fill(Color32::TRANSPARENT)
+                    .stroke(Stroke::NONE)
+                    .corner_radius(CornerRadius::ZERO),
+                );
+                if can_act
+                    && call_resp
+                        .on_hover_cursor(CursorIcon::PointingHand)
+                        .clicked()
+                    && !multi_select
+                    && !ui.is_sizing_pass()
+                {
+                    let key = ThreadKey::user(contact_uid.clone());
+                    start_thread_call(state, runtime, &key, &display_name, &avatar_url, false);
+                }
+
+                let (vsep, _) = ui.allocate_exact_size(Vec2::new(1.0, 22.0), Sense::hover());
+                ui.painter().rect_filled(vsep, 0.0, pal.divider);
+
+                let msg_resp = ui.add_enabled(
+                    can_act && !multi_select,
+                    Button::new(theme::semibold(
+                        crate::i18n::tr(&lang, "Nhắn tin"),
+                        12.5,
+                        if can_act {
+                            pal.accent_blue
+                        } else {
+                            pal.text_muted
+                        },
+                    ))
+                    .min_size(Vec2::new(half_w, 34.0))
+                    .fill(Color32::TRANSPARENT)
+                    .stroke(Stroke::NONE)
+                    .corner_radius(CornerRadius::ZERO),
+                );
+                if can_act
+                    && msg_resp
+                        .on_hover_cursor(CursorIcon::PointingHand)
+                        .clicked()
+                    && !multi_select
+                    && !ui.is_sizing_pass()
+                {
+                    let key = ThreadKey::user(contact_uid.clone());
+                    state.selected_thread = Some(key.clone());
+                    state.in_chat_search_open = false;
+                    state.in_chat_search_query.clear();
+                    state.in_chat_search_results.clear();
+                    state.in_chat_search_loading = false;
+                    state.in_chat_search_sender_filter = None;
+                    runtime.send(UiCommand::SelectConversation(key));
+                }
             });
-
-            if !contact_uid.is_empty() && contact_uid != state.self_uid {
-                ui.add_space(8.0);
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 6.0;
-                    if theme::action_button(
-                        ui,
-                        !multi_select,
-                        Button::new(theme::regular(
-                            crate::i18n::tr(&lang, "Nhắn tin"),
-                            12.0,
-                            Color32::WHITE,
-                        ))
-                            .fill(pal.primary_btn_bg)
-                            .corner_radius(CornerRadius::same(6)),
-                    )
-                    .clicked()
-                        && !multi_select
-                        && !ui.is_sizing_pass()
-                    {
-                        let key = ThreadKey::user(contact_uid.clone());
-                        state.selected_thread = Some(key.clone());
-                        state.in_chat_search_open = false;
-                        state.in_chat_search_query.clear();
-                        state.in_chat_search_results.clear();
-                        state.in_chat_search_loading = false;
-                        state.in_chat_search_sender_filter = None;
-                        runtime.send(UiCommand::SelectConversation(key));
-                    }
-
-                    if theme::action_button(
-                        ui,
-                        !multi_select,
-                        Button::new(theme::regular(
-                            crate::i18n::tr(&lang, "Xem hồ sơ"),
-                            12.0,
-                            pal.text_primary,
-                        ))
-                            .fill(pal.input_bg)
-                            .stroke(Stroke::new(1.0, pal.border))
-                            .corner_radius(CornerRadius::same(6)),
-                    )
-                    .clicked()
-                        && !multi_select
-                        && !ui.is_sizing_pass()
-                    {
-                        open_user_profile_modal(state, runtime, &contact_uid);
-                    }
-                });
-            }
         });
 }
 
@@ -15696,6 +16084,10 @@ fn draw_styled_text_block(
     if text.is_empty() {
         return;
     }
+
+    let converted_prose = (!msg.extra_json.contains("mention") && !msg.extra_json.contains("style"))
+        .then(|| replace_zalo_emoticons(text));
+    let text: &str = converted_prose.as_deref().unwrap_or(text);
     let segments = split_fenced_code_blocks(text);
     for (seg_idx, seg) in segments.into_iter().enumerate() {
         match seg {
@@ -15798,6 +16190,10 @@ fn draw_styled_prose_segment(
     if text.is_empty() {
         return;
     }
+
+    let converted_prose = (!msg.extra_json.contains("mention") && !msg.extra_json.contains("style"))
+        .then(|| replace_zalo_emoticons(text));
+    let text: &str = converted_prose.as_deref().unwrap_or(text);
 
     let dark_mode = crate::theme::resolve_dark_mode(state.theme);
     let font_scale = theme::current_font_scale();
@@ -27890,6 +28286,33 @@ mod tests {
         let tokens: Vec<&str> = spans.into_iter().map(|(a, b)| &s[a..b]).collect();
         assert_eq!(tokens, vec!["👍🏼", "👨‍👩‍👧‍👦"]);
         assert!(find_inline_emoji_spans("Thuần văn bản ASCII").is_empty());
+    }
+
+    #[test]
+    fn sticker_row_grouping_caps_at_three_per_row() {
+        let base_ts = 1_796_716_800_000_i64;
+        let make_sticker = |idx: usize, is_self: bool, ts: i64| DbMessage {
+            id: idx as i64 + 1,
+            cli_msg_id: format!("c_{idx}"),
+            uid_from: if is_self { "self".into() } else { "peer".into() },
+            msg_type: "chat.sticker".into(),
+            content_json: format!(r#"{{"id":{},"catId":1,"type":1}}"#, 100 + idx),
+            ts,
+            is_self,
+            ..Default::default()
+        };
+        let msgs = vec![
+            make_sticker(0, true, base_ts),
+            make_sticker(1, true, base_ts + 1_000),
+            make_sticker(2, true, base_ts + 2_000),
+            make_sticker(3, true, base_ts + 3_000),
+        ];
+        let atts: Vec<Arc<ParsedMessageAttachment>> = msgs
+            .iter()
+            .map(|m| Arc::new(parse_message_attachment(m)))
+            .collect();
+        assert_eq!(find_sticker_row_end_cached(&msgs, &atts, 0, None), 3);
+        assert_eq!(find_sticker_row_end_cached(&msgs, &atts, 3, None), 4);
     }
 
     #[test]

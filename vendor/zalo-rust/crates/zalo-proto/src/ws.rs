@@ -1941,16 +1941,18 @@ fn handle_binary_frame_body(
 
     if version == 1 && cmd == 501 && sub_cmd == 0 {
         let data = decode_inner(cipher_key.as_deref())?;
-        if let Some(msgs) = data.get("msgs").and_then(|v| v.as_array()) {
-            for item in msgs {
-                if let Err(err) = emit_msg_or_undo(
-                    &config.uid,
-                    config.self_listen,
-                    item.clone(),
-                    ThreadType::User,
-                    event_tx,
-                ) {
-                    tracing::warn!(cmd, error = %err, "Skipping malformed WS user message item");
+        for field in ["msgs", "oaMsgs", "oa_msgs"] {
+            if let Some(msgs) = data.get(field).and_then(|v| v.as_array()) {
+                for item in msgs {
+                    if let Err(err) = emit_msg_or_undo(
+                        &config.uid,
+                        config.self_listen,
+                        item.clone(),
+                        ThreadType::User,
+                        event_tx,
+                    ) {
+                        tracing::warn!(cmd, field, error = %err, "Skipping malformed WS user/OA message item");
+                    }
                 }
             }
         }

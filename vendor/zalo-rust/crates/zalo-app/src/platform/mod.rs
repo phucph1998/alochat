@@ -2630,8 +2630,184 @@ pub mod media_win {
         pub filename: String,
     }
 
+    #[cfg(target_os = "macos")]
+    pub struct VoiceRecorder {
+        handle: *mut std::ffi::c_void,
+        path: std::path::PathBuf,
+        started_at: std::time::Instant,
+        accumulated_ms: std::sync::atomic::AtomicU64,
+        paused: std::sync::atomic::AtomicBool,
+        peaks: std::sync::Mutex<Vec<f32>>,
+    }
+
+    #[cfg(target_os = "macos")]
+    unsafe impl Send for VoiceRecorder {}
+
+    #[cfg(target_os = "macos")]
+    impl VoiceRecorder {
+        const MAX_DURATION_MS: u64 = 5 * 60 * 1000;
+
+        pub fn start() -> Result<Self, String> {
+            Self::start_with_device(None)
+        }
+
+        pub fn start_with_device(_device_id: Option<u32>) -> Result<Self, String> {
+            use std::sync::atomic::{AtomicU64, Ordering};
+            static REC_SEQ: AtomicU64 = AtomicU64::new(1);
+            let seq = REC_SEQ.fetch_add(1, Ordering::Relaxed);
+            let path = std::env::temp_dir().join(format!(
+                "alochat_voice_{}_{}.m4a",
+                std::process::id(),
+                seq
+            ));
+            let c_path = std::ffi::CString::new(path.to_string_lossy().as_bytes())
+                .map_err(|_| "Đường dẫn ghi âm không hợp lệ".to_string())?;
+            let mut err_buf = vec![0i8; 512];
+            let handle = unsafe {
+                crate::platform::macos_media::zalo_macos_voice_rec_start(
+                    c_path.as_ptr(),
+                    err_buf.as_mut_ptr(),
+                    err_buf.len(),
+                )
+            };
+            if handle.is_null() {
+                let msg = unsafe { std::ffi::CStr::from_ptr(err_buf.as_ptr()) }
+                    .to_string_lossy()
+                    .trim()
+                    .to_string();
+                let _ = std::fs::remove_file(&path);
+                return Err(if msg.is_empty() {
+                    "Không thể khởi tạo bộ ghi âm".to_string()
+                } else {
+                    msg
+                });
+            }
+            Ok(Self {
+                handle,
+                path,
+                started_at: std::time::Instant::now(),
+                accumulated_ms: AtomicU64::new(0),
+                paused: std::sync::atomic::AtomicBool::new(false),
+                peaks: std::sync::Mutex::new(Vec::new()),
+            })
+        }
+
+        pub fn pause(&self) -> Result<(), String> {
+            use std::sync::atomic::Ordering;
+            if !self.paused.swap(true, Ordering::SeqCst) {
+                let elapsed = self.started_at.elapsed().as_millis() as u64;
+                self.accumulated_ms.store(elapsed, Ordering::SeqCst);
+                unsafe { crate::platform::macos_media::zalo_macos_voice_rec_pause(self.handle) };
+            }
+            Ok(())
+        }
+
+        pub fn resume(&self) -> Result<(), String> {
+            use std::sync::atomic::Ordering;
+            if self.paused.swap(false, Ordering::SeqCst) {
+                let rc = unsafe {
+                    crate::platform::macos_media::zalo_macos_voice_rec_resume(self.handle)
+                };
+                if rc != 0 {
+                    return Err("Không thể tiếp tục ghi âm".to_string());
+                }
+            }
+            Ok(())
+        }
+
+        pub fn is_paused(&self) -> bool {
+            self.paused.load(std::sync::atomic::Ordering::Relaxed)
+        }
+
+        pub fn is_max_duration_reached(&self) -> bool {
+            self.duration_ms() >= Self::MAX_DURATION_MS
+        }
+
+        pub fn preview_wav_bytes(&self) -> Result<Vec<u8>, String> {
+            let bytes = std::fs::read(&self.path)
+                .map_err(|e| format!("Không đọc được bản ghi tạm: {e}"))?;
+            Ok(bytes)
+        }
+
+        pub fn duration_ms(&self) -> u64 {
+            use std::sync::atomic::Ordering;
+            if self.is_paused() {
+                self.accumulated_ms.load(Ordering::Relaxed)
+            } else {
+                self.started_at.elapsed().as_millis() as u64
+            }
+        }
+
+        pub fn recent_peaks(&self) -> Vec<f32> {
+            let peak = if self.is_paused() {
+                0.0
+            } else {
+                unsafe { crate::platform::macos_media::zalo_macos_voice_rec_peak(self.handle) }
+            };
+            let mut guard = self.peaks.lock().unwrap_or_else(|e| e.into_inner());
+            guard.push(peak.clamp(0.0, 1.0));
+            if guard.len() > 64 {
+                let drain = guard.len() - 64;
+                guard.drain(0..drain);
+            }
+            guard.clone()
+        }
+
+        pub fn stop(mut self) -> Result<RecordedVoice, String> {
+            let handle = std::mem::replace(&mut self.handle, std::ptr::null_mut());
+            let reported_ms = if !handle.is_null() {
+                unsafe { crate::platform::macos_media::zalo_macos_voice_rec_stop(handle) }
+            } else {
+                0
+            };
+            let duration_ms = (reported_ms.max(0) as u64).max(self.duration_ms());
+            let bytes = std::fs::read(&self.path)
+                .map_err(|e| format!("Không đọc được tệp ghi âm: {e}"))?;
+            let _ = std::fs::remove_file(&self.path);
+            if bytes.is_empty() {
+                return Err("Bản ghi âm rỗng".to_string());
+            }
+            let peaks = crate::audio::extract_audio_waveform_peaks(&bytes, 36).unwrap_or_else(|| {
+                let g = self.peaks.lock().unwrap_or_else(|e| e.into_inner());
+                if g.is_empty() {
+                    vec![0.15; 24]
+                } else {
+                    g.clone()
+                }
+            });
+            let ts = chrono::Utc::now().timestamp_millis();
+            Ok(RecordedVoice {
+                bytes,
+                duration_ms,
+                peaks,
+                filename: format!("voice_{ts}.m4a"),
+            })
+        }
+
+        pub fn cancel(mut self) {
+            let handle = std::mem::replace(&mut self.handle, std::ptr::null_mut());
+            if !handle.is_null() {
+                unsafe { crate::platform::macos_media::zalo_macos_voice_rec_stop(handle) };
+            }
+            let _ = std::fs::remove_file(&self.path);
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    impl Drop for VoiceRecorder {
+        fn drop(&mut self) {
+            let handle = std::mem::replace(&mut self.handle, std::ptr::null_mut());
+            if !handle.is_null() {
+                unsafe { crate::platform::macos_media::zalo_macos_voice_rec_stop(handle) };
+            }
+            let _ = std::fs::remove_file(&self.path);
+        }
+    }
+
+    #[cfg(not(target_os = "macos"))]
     pub struct VoiceRecorder;
 
+    #[cfg(not(target_os = "macos"))]
     impl VoiceRecorder {
         pub fn start() -> Result<Self, String> {
             Self::start_with_device(None)
@@ -2756,6 +2932,65 @@ pub mod media_win {
         None
     }
 
+    #[cfg(target_os = "macos")]
+    pub fn decode_audio_via_media_foundation(
+        bytes: &[u8],
+        ext_hint: &str,
+    ) -> anyhow::Result<(Vec<f32>, u32, u16)> {
+        use rodio::Source as _;
+        use std::sync::atomic::{AtomicU64, Ordering};
+
+        if bytes.is_empty() {
+            return Err(anyhow::anyhow!("Dữ liệu âm thanh rỗng"));
+        }
+        static SEQ: AtomicU64 = AtomicU64::new(1);
+        let seq = SEQ.fetch_add(1, Ordering::Relaxed);
+        let clean_ext: String = ext_hint
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric())
+            .take(8)
+            .collect();
+        let ext = if clean_ext.is_empty() || clean_ext == "bin" {
+            "aac".to_string()
+        } else {
+            clean_ext.to_ascii_lowercase()
+        };
+        let pid = std::process::id();
+        let in_path = std::env::temp_dir().join(format!("alochat_afdec_{pid}_{seq}.{ext}"));
+        let out_path = std::env::temp_dir().join(format!("alochat_afdec_{pid}_{seq}.wav"));
+        std::fs::write(&in_path, bytes)?;
+        let status = std::process::Command::new("/usr/bin/afconvert")
+            .args(["-f", "WAVE", "-d", "LEI16"])
+            .arg(&in_path)
+            .arg(&out_path)
+            .output();
+        let _ = std::fs::remove_file(&in_path);
+        let out = match status {
+            Ok(o) => o,
+            Err(e) => {
+                let _ = std::fs::remove_file(&out_path);
+                return Err(anyhow::anyhow!("Không chạy được afconvert: {e}"));
+            }
+        };
+        if !out.status.success() {
+            let _ = std::fs::remove_file(&out_path);
+            let stderr = String::from_utf8_lossy(&out.stderr);
+            return Err(anyhow::anyhow!("afconvert giải mã âm thanh thất bại: {stderr}"));
+        }
+        let wav_bytes = std::fs::read(&out_path);
+        let _ = std::fs::remove_file(&out_path);
+        let wav_bytes = wav_bytes?;
+        let dec = rodio::Decoder::new(std::io::Cursor::new(wav_bytes))?;
+        let sr = dec.sample_rate().get();
+        let ch = dec.channels().get();
+        let samples: Vec<f32> = dec.collect();
+        if samples.is_empty() {
+            return Err(anyhow::anyhow!("Dữ liệu mẫu âm thanh rỗng sau afconvert"));
+        }
+        Ok((samples, sr, ch))
+    }
+
+    #[cfg(not(target_os = "macos"))]
     pub fn decode_audio_via_media_foundation(
         _bytes: &[u8],
         _ext_hint: &str,

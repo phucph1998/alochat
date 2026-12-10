@@ -508,6 +508,21 @@ pub const ZALO_EMOTICONS: &[(&str, &str)] = &[
     (":-O", "😮"),
     (":-o", "😮"),
     (":-*", "😘"),
+    (":-H", "😡"),
+    (":-h", "😡"),
+    (":-S", "😖"),
+    (":-s", "😖"),
+    (":-$", "😳"),
+    (":-B", "🤓"),
+    (":-b", "🤓"),
+    (":-F", "😤"),
+    (":-f", "😤"),
+    (":-L", "😴"),
+    (":-l", "😴"),
+    (":-X", "🤐"),
+    (":-x", "🤐"),
+    (":-?", "🤔"),
+    (":-/", "😕"),
     ("B-)", "😎"),
     ("b-)", "😎"),
     (":')", "😂"),
@@ -889,6 +904,10 @@ mod tests {
         assert_eq!(
             replace_zalo_emoticons("Dòng 1 :))\nDòng 2 :-(( https://zalo.me/pc"),
             "Dòng 1 🤣\nDòng 2 😭 https://zalo.me/pc"
+        );
+        assert_eq!(
+            replace_zalo_emoticons("Ngủ k ngủ mà vậy á :-H"),
+            "Ngủ k ngủ mà vậy á 😡"
         );
     }
 

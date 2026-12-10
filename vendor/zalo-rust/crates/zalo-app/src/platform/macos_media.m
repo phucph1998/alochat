@@ -528,3 +528,82 @@ int32_t zalo_macos_ensure_av_permission(int32_t require_video) {
         return 0;
     }
 }
+
+static void rec_set_err(char *err_buf, size_t err_cap, const char *msg) {
+    if (err_buf && err_cap > 0) {
+        snprintf(err_buf, err_cap, "%s", msg ? msg : "");
+    }
+}
+
+void *zalo_macos_voice_rec_start(const char *out_path, char *err_buf, size_t err_cap) {
+    @autoreleasepool {
+        if (!out_path) {
+            rec_set_err(err_buf, err_cap, "Đường dẫn ghi âm không hợp lệ");
+            return NULL;
+        }
+        if (!check_or_request_media_type(AVMediaTypeAudio)) {
+            rec_set_err(err_buf, err_cap, "Chưa được cấp quyền Microphone trong System Settings → Privacy & Security.");
+            return NULL;
+        }
+        NSString *path = [NSString stringWithUTF8String:out_path];
+        NSURL *url = [NSURL fileURLWithPath:path];
+        NSDictionary *settings = @{
+            AVFormatIDKey: @(kAudioFormatMPEG4AAC),
+            AVSampleRateKey: @(44100.0),
+            AVNumberOfChannelsKey: @(1),
+            AVEncoderBitRateKey: @(64000),
+            AVEncoderAudioQualityKey: @(AVAudioQualityMedium)
+        };
+        NSError *err = nil;
+        AVAudioRecorder *rec = [[AVAudioRecorder alloc] initWithURL:url settings:settings error:&err];
+        if (!rec || err) {
+            NSString *msg = err ? err.localizedDescription : @"Không khởi tạo được bộ ghi âm";
+            rec_set_err(err_buf, err_cap, msg.UTF8String);
+            return NULL;
+        }
+        rec.meteringEnabled = YES;
+        if (![rec prepareToRecord] || ![rec record]) {
+            rec_set_err(err_buf, err_cap, "Không thể bắt đầu ghi âm từ micro");
+            return NULL;
+        }
+        return (void *)CFBridgingRetain(rec);
+    }
+}
+
+void zalo_macos_voice_rec_pause(void *handle) {
+    if (!handle) return;
+    @autoreleasepool {
+        AVAudioRecorder *rec = (__bridge AVAudioRecorder *)handle;
+        [rec pause];
+    }
+}
+
+int32_t zalo_macos_voice_rec_resume(void *handle) {
+    if (!handle) return -1;
+    @autoreleasepool {
+        AVAudioRecorder *rec = (__bridge AVAudioRecorder *)handle;
+        return [rec record] ? 0 : -1;
+    }
+}
+
+float zalo_macos_voice_rec_peak(void *handle) {
+    if (!handle) return 0.0f;
+    @autoreleasepool {
+        AVAudioRecorder *rec = (__bridge AVAudioRecorder *)handle;
+        [rec updateMeters];
+        float db = [rec averagePowerForChannel:0];
+        if (db < -60.0f) return 0.0f;
+        if (db >= 0.0f) return 1.0f;
+        return powf(10.0f, db / 20.0f);
+    }
+}
+
+int64_t zalo_macos_voice_rec_stop(void *handle) {
+    if (!handle) return 0;
+    @autoreleasepool {
+        AVAudioRecorder *rec = (AVAudioRecorder *)CFBridgingRelease(handle);
+        NSTimeInterval cur = rec.currentTime;
+        [rec stop];
+        return (int64_t)(cur * 1000.0);
+    }
+}

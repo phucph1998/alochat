@@ -2002,6 +2002,7 @@ pub fn tr<'a>(lang: &str, vi: &'a str) -> &'a str {
         "Giao việc (⌘3)" => "Tasks (⌘3)",
         "Cloud của tôi (⌘4)" => "My Cloud (⌘4)",
         "Chụp không kèm cửa sổ AloChat" => "Capture without AloChat window",
+        "Gọi điện" => "Call",
 
         _ => vi,
     }

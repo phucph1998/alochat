@@ -50,6 +50,15 @@ unsafe extern "C" {
     ) -> i32;
     fn zalo_macos_free_buf(ptr: *mut u8);
     fn zalo_macos_ensure_av_permission(require_video: i32) -> i32;
+    pub(crate) fn zalo_macos_voice_rec_start(
+        out_path: *const c_char,
+        err_buf: *mut c_char,
+        err_cap: usize,
+    ) -> *mut std::ffi::c_void;
+    pub(crate) fn zalo_macos_voice_rec_pause(handle: *mut std::ffi::c_void);
+    pub(crate) fn zalo_macos_voice_rec_resume(handle: *mut std::ffi::c_void) -> i32;
+    pub(crate) fn zalo_macos_voice_rec_peak(handle: *mut std::ffi::c_void) -> f32;
+    pub(crate) fn zalo_macos_voice_rec_stop(handle: *mut std::ffi::c_void) -> i64;
 }
 
 /// Checks and requests macOS Microphone (and optionally Camera) TCC permissions before starting a call.
