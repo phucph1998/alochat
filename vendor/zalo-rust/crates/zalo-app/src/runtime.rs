@@ -29700,6 +29700,20 @@ async fn handle_authenticated_cmd(
                     }
                 };
 
+                let (expected_sha, expected_sig) = lookup_verified_update_meta(&asset_api_url);
+                if let Err(err_msg) = verify_downloaded_update_bytes(
+                    &bytes,
+                    expected_sha.as_deref(),
+                    expected_sig.as_deref(),
+                    option_env!("ALOCHAT_UPDATER_PUBKEY"),
+                ) {
+                    st.downloading = false;
+                    st.status_text = err_msg;
+                    let _ = tx_clone.send(AppEvent::AppUpdateStatus(st));
+                    ctx_clone.request_repaint();
+                    return;
+                }
+
                 #[cfg(target_os = "macos")]
                 {
                     let tmp_dir = std::env::temp_dir().join(format!(
@@ -41001,8 +41015,48 @@ async fn run_app_update_check(
         return;
     }
 
-    let latest_url = format!("https://api.github.com/repos/{repo}/releases/latest");
+    let latest_manifest_url = format!("https://github.com/{repo}/releases/latest/download/latest.json");
     let http = zalo_proto::reqwest::Client::new();
+    if let Ok(manifest_resp) = http
+        .get(&latest_manifest_url)
+        .header("User-Agent", "AloChat-Updater")
+        .send()
+        .await
+        && manifest_resp.status().is_success()
+        && let Ok(manifest_json) = manifest_resp.json::<serde_json::Value>().await
+        && let Some(parsed) = parse_latest_manifest_for_os(
+            &manifest_json,
+            if cfg!(windows) { "windows" } else { "macos" },
+        )
+    {
+        st.checking = false;
+        let current = crate::state::current_app_version();
+        st.latest_tag = Some(parsed.tag.clone());
+        if is_newer_semver(&parsed.tag, current) {
+            if !parsed.url.is_empty() {
+                store_verified_update_meta(&parsed.url, &parsed.sha256, parsed.signature.as_deref());
+                st.asset_api_url = Some(parsed.url);
+                st.asset_name = Some(parsed.name);
+                st.expected_sha256 = Some(parsed.sha256);
+                st.expected_signature = parsed.signature;
+                st.status_text = format!(
+                    "Có bản mới {} (hiện tại v{current}). Bấm Tải & Cài đặt để cập nhật.",
+                    parsed.tag
+                );
+            } else {
+                st.status_text = format!("Có bản mới {}, nhưng chưa có tệp .zip.", parsed.tag);
+            }
+        } else {
+            st.status_text = format!("Bạn đang dùng bản mới nhất (v{current} / {}).", parsed.tag);
+        }
+        if !silent || st.asset_api_url.is_some() {
+            let _ = tx_clone.send(AppEvent::AppUpdateStatus(st));
+            ctx_clone.request_repaint();
+        }
+        return;
+    }
+
+    let latest_url = format!("https://api.github.com/repos/{repo}/releases/latest");
     let resp_res = http
         .get(&latest_url)
         .header("User-Agent", "AloChat-Updater")
@@ -41165,6 +41219,131 @@ fn is_newer_semver(latest_tag: &str, current: &str) -> bool {
         )
     }
     parse(latest_tag) > parse(current)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct ParsedUpdateManifestEntry {
+    tag: String,
+    name: String,
+    url: String,
+    sha256: String,
+    signature: Option<String>,
+}
+
+static LAST_UPDATE_VERIFY: std::sync::OnceLock<
+    std::sync::Mutex<Option<(String, String, Option<String>)>>,
+> = std::sync::OnceLock::new();
+
+fn store_verified_update_meta(url: &str, sha256: &str, signature: Option<&str>) {
+    let lock = LAST_UPDATE_VERIFY.get_or_init(|| std::sync::Mutex::new(None));
+    if let Ok(mut guard) = lock.lock() {
+        *guard = Some((
+            url.to_string(),
+            sha256.to_ascii_lowercase(),
+            signature.map(str::to_string),
+        ));
+    }
+}
+
+fn lookup_verified_update_meta(url: &str) -> (Option<String>, Option<String>) {
+    let Some(lock) = LAST_UPDATE_VERIFY.get() else {
+        return (None, None);
+    };
+    let Ok(guard) = lock.lock() else {
+        return (None, None);
+    };
+    match guard.as_ref() {
+        Some((u, sha, sig)) if u == url => (Some(sha.clone()), sig.clone()),
+        _ => (None, None),
+    }
+}
+
+fn parse_latest_manifest_for_os(
+    manifest: &serde_json::Value,
+    os_key: &str,
+) -> Option<ParsedUpdateManifestEntry> {
+    let raw_tag = manifest
+        .get("tag")
+        .and_then(|v| v.as_str())
+        .or_else(|| manifest.get("version").and_then(|v| v.as_str()))?
+        .trim();
+    if raw_tag.is_empty() {
+        return None;
+    }
+    let tag = if raw_tag.starts_with('v') || raw_tag.starts_with('V') {
+        raw_tag.to_string()
+    } else {
+        format!("v{raw_tag}")
+    };
+    let plat = manifest.get("platforms")?.get(os_key)?;
+    let url = plat.get("url")?.as_str()?.trim().to_string();
+    let sha256 = plat
+        .get("sha256")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim()
+        .to_ascii_lowercase();
+    let default_name = if os_key == "windows" {
+        "AloChat-Windows.zip"
+    } else {
+        "AloChat-macOS.zip"
+    };
+    let name = plat
+        .get("name")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(default_name)
+        .to_string();
+    let signature = plat
+        .get("signature")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string);
+    Some(ParsedUpdateManifestEntry {
+        tag,
+        name,
+        url,
+        sha256,
+        signature,
+    })
+}
+
+fn verify_downloaded_update_bytes(
+    bytes: &[u8],
+    expected_sha256: Option<&str>,
+    expected_signature_b64: Option<&str>,
+    embedded_pubkey_b64: Option<&str>,
+) -> std::result::Result<(), String> {
+    use base64::Engine as _;
+    use sha2::Digest as _;
+
+    let actual_sha = hex::encode(sha2::Sha256::digest(bytes));
+    if let Some(exp_sha) = expected_sha256.map(str::trim).filter(|s| !s.is_empty())
+        && !actual_sha.eq_ignore_ascii_case(exp_sha)
+    {
+        return Err("Tệp cập nhật không khớp mã kiểm tra SHA-256.".to_string());
+    }
+
+    if let Some(pub_b64) = embedded_pubkey_b64.map(str::trim).filter(|s| !s.is_empty()) {
+        let sig_b64 = expected_signature_b64
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| "Bản cập nhật thiếu chữ ký số Ed25519.".to_string())?;
+        let pub_bytes = base64::engine::general_purpose::STANDARD
+            .decode(pub_b64)
+            .map_err(|_| "Public key Ed25519 nhúng trong ứng dụng không hợp lệ.".to_string())?;
+        let sig_bytes = base64::engine::general_purpose::STANDARD
+            .decode(sig_b64)
+            .map_err(|_| "Chữ ký số Ed25519 của bản cập nhật không hợp lệ.".to_string())?;
+        let verifier =
+            ring::signature::UnparsedPublicKey::new(&ring::signature::ED25519, &pub_bytes);
+        verifier
+            .verify(actual_sha.as_bytes(), &sig_bytes)
+            .map_err(|_| "Xác thực chữ ký số Ed25519 cho bản cập nhật thất bại.".to_string())?;
+    }
+    Ok(())
 }
 
 fn proto_media_store_to_db(
@@ -47207,5 +47386,65 @@ mod tests {
         assert!(!window.is_empty(), "expected pinned deep message to be fetched");
         assert!(window.iter().any(|m| m.msg_id == "4001" && m.content_text == "chỗ ngã 4 đk a"));
         srv.await.unwrap();
+    }
+
+    #[test]
+    fn parse_latest_manifest_selects_platform_and_hashes() {
+        let manifest = serde_json::json!({
+            "version": "1.0.7",
+            "tag": "v1.0.7",
+            "platforms": {
+                "macos": {
+                    "name": "AloChat-macOS.zip",
+                    "url": "https://github.com/phucph1998/alochat/releases/download/v1.0.7/AloChat-macOS.zip",
+                    "sha256": "ABCDEF1234",
+                    "signature": "c2ln"
+                },
+                "windows": {
+                    "name": "AloChat-Windows.zip",
+                    "url": "https://github.com/phucph1998/alochat/releases/download/v1.0.7/AloChat-Windows.zip",
+                    "sha256": "9999"
+                }
+            }
+        });
+        let mac = parse_latest_manifest_for_os(&manifest, "macos").unwrap();
+        assert_eq!(mac.tag, "v1.0.7");
+        assert_eq!(mac.sha256, "abcdef1234");
+        assert_eq!(mac.signature.as_deref(), Some("c2ln"));
+        let win = parse_latest_manifest_for_os(&manifest, "windows").unwrap();
+        assert_eq!(win.name, "AloChat-Windows.zip");
+        assert!(win.signature.is_none());
+    }
+
+    #[test]
+    fn verify_update_bytes_checks_sha256_and_ed25519_signature() {
+        use base64::Engine as _;
+        use ring::signature::KeyPair as _;
+        use sha2::Digest as _;
+
+        let payload = b"alochat-update-zip-payload";
+        let sha_hex = hex::encode(sha2::Sha256::digest(payload));
+
+        assert!(verify_downloaded_update_bytes(payload, Some(&sha_hex), None, None).is_ok());
+        assert!(verify_downloaded_update_bytes(payload, Some("deadbeef"), None, None).is_err());
+
+        let rng = ring::rand::SystemRandom::new();
+        let pkcs8 = ring::signature::Ed25519KeyPair::generate_pkcs8(&rng).unwrap();
+        let pair = ring::signature::Ed25519KeyPair::from_pkcs8(pkcs8.as_ref()).unwrap();
+        let pub_b64 = base64::engine::general_purpose::STANDARD.encode(pair.public_key().as_ref());
+        let sig_b64 =
+            base64::engine::general_purpose::STANDARD.encode(pair.sign(sha_hex.as_bytes()).as_ref());
+
+        assert!(
+            verify_downloaded_update_bytes(payload, Some(&sha_hex), Some(&sig_b64), Some(&pub_b64))
+                .is_ok()
+        );
+        assert!(
+            verify_downloaded_update_bytes(payload, Some(&sha_hex), None, Some(&pub_b64)).is_err()
+        );
+        assert!(
+            verify_downloaded_update_bytes(b"tampered", Some(&sha_hex), Some(&sig_b64), Some(&pub_b64))
+                .is_err()
+        );
     }
 }

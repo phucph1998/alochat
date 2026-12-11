@@ -6,16 +6,29 @@ on:
       - "v*"
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Release tag name (e.g. v0.1.1)"
-        required: true
+      build_macos:
+        description: "Build macOS (AloChat-macOS.zip)"
+        type: boolean
+        default: true
+      build_windows:
+        description: "Build Windows (AloChat-Windows.zip)"
+        type: boolean
+        default: true
+      draft_release_tag:
+        description: "Optional tag (e.g. v1.0.8-rc1) to create a Draft Release from manual run"
         type: string
+        default: ""
 
 permissions:
   contents: write
 
+env:
+  ALOCHAT_UPDATER_PUBKEY: ${{ secrets.UPDATER_PUBLIC_KEY }}
+
 jobs:
-  build-and-release:
+  build-macos:
+    name: Build macOS
+    if: github.event_name == 'push' || inputs.build_macos
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -35,22 +48,22 @@ jobs:
       - name: Build release binary
         run: cargo build --locked --release --manifest-path vendor/zalo-rust/Cargo.toml
 
-      - name: Package AloChat.app
+      - name: Package AloChat-macOS.zip
         env:
-          ALOCHAT_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          ALOCHAT_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.draft_release_tag || github.ref_name }}
         run: |
           python3 scripts/package-macos.py release
           ditto -c -k --sequesterRsrc --keepParent dist/AloChat.app AloChat-macOS.zip
 
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-          name: AloChat ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-          generate_release_notes: true
-          files: AloChat-macOS.zip
+          name: alochat-macos
+          path: AloChat-macOS.zip
 
-  build-and-release-windows:
+  build-windows:
+    name: Build Windows
+    if: github.event_name == 'push' || inputs.build_windows
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -73,15 +86,55 @@ jobs:
       - name: Package AloChat-Windows.zip
         shell: pwsh
         env:
-          ALOCHAT_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          ALOCHAT_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.draft_release_tag || github.ref_name }}
         run: |
           python scripts/package-windows.py release
           Compress-Archive -Path dist\AloChat-Windows -DestinationPath AloChat-Windows.zip -Force
 
-      - name: Publish GitHub Release (Windows)
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: alochat-windows
+          path: AloChat-Windows.zip
+
+  publish-release:
+    name: Generate latest.json & Publish Release
+    needs: [build-macos, build-windows]
+    if: ${{ always() && (needs.build-macos.result == 'success' || needs.build-windows.result == 'success') && (github.event_name == 'push' || inputs.draft_release_tag != '') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Install cryptography for Ed25519 signing (when secret is configured)
+        if: ${{ env.HAS_SIGNING_KEY == 'true' }}
+        env:
+          HAS_SIGNING_KEY: ${{ secrets.UPDATER_SIGNING_KEY != '' }}
+        run: python3 -m pip install --quiet cryptography
+
+      - name: Generate latest.json and SHA256SUMS.txt
+        env:
+          UPDATER_SIGNING_KEY: ${{ secrets.UPDATER_SIGNING_KEY }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.draft_release_tag || github.ref_name }}
+        run: |
+          python3 scripts/generate-latest-json.py \
+            --version "$RELEASE_TAG" \
+            --repo "${{ github.repository }}" \
+            --assets-dir release-assets
+          cat release-assets/SHA256SUMS.txt
+          cat release-assets/latest.json
+
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-          name: AloChat ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.draft_release_tag || github.ref_name }}
+          name: AloChat ${{ github.event_name == 'workflow_dispatch' && inputs.draft_release_tag || github.ref_name }}
+          draft: ${{ github.event_name == 'workflow_dispatch' && inputs.draft_release_tag != '' }}
           generate_release_notes: true
-          files: AloChat-Windows.zip
+          files: release-assets/*

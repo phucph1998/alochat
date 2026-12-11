@@ -136,7 +136,21 @@ python3 scripts/test-package-macos.py
 
 # Kiểm thử đóng gói Windows (trên mọi nền tảng có Python 3)
 python3 scripts/test-package-windows.py
+
+# Kiểm thử sinh latest.json & SHA256SUMS.txt
+python3 scripts/test-generate-latest-json.py
 ```
+
+---
+
+## Phát hành & Tự cập nhật (Auto-Update)
+
+Khi push tag `v*` (ví dụ `v1.0.8`), workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) tự động biên dịch cho **macOS** và **Windows**, sinh `latest.json` + `SHA256SUMS.txt` qua [`scripts/generate-latest-json.py`](scripts/generate-latest-json.py) và xuất bản GitHub Release.
+
+- Ứng dụng kiểm tra cập nhật qua file tĩnh `releases/latest/download/latest.json` (fallback sang GitHub API nếu bản phát hành cũ chưa có `latest.json`) và đối chiếu **SHA-256** trước khi cài đặt.
+- Để bật xác thực chữ ký số **Ed25519**, cấu hình 2 GitHub Secrets trong repo:
+  - `UPDATER_SIGNING_KEY`: khóa bí mật Ed25519 (seed 32 byte Base64 hoặc PEM) dùng để ký mã SHA-256 trong `latest.json`.
+  - `UPDATER_PUBLIC_KEY`: khóa công khai Ed25519 (32 byte Base64) được nhúng vào binary qua biến môi trường biên dịch `ALOCHAT_UPDATER_PUBKEY`.
 
 ---
 

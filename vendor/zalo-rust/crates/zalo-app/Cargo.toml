@@ -16,20 +16,24 @@ path = "src/main.rs"
 [dependencies]
 anyhow = "1.0"
 arboard = "3.7"
+base64 = "0.22"
 chrono = "0.4"
 eframe = { version = "0.37.0", default-features = false, features = ["default_fonts", "system_fonts", "wgpu", "clipboard", "links", "accesskit"] }
 egui = "0.37.0"
 egui_extras = "0.37.0"
 flate2 = "1.1"
+hex = "0.4"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "ico"] }
 open = "5.4"
 qrcode = { version = "0.14", default-features = false }
 rfd = "0.17"
+ring = "0.17"
 rodio = { version = "0.23", default-features = false, features = ["playback", "symphonia-all"] }
 rqrr = "0.9"
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+sha2 = "0.10"
 tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "sync", "time", "fs"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
